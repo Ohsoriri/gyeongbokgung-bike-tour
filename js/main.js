@@ -24,9 +24,11 @@ const url = new URLSearchParams(location.search); const ql = QS[url.get('q')] ? 
 { const k = 'tonemapping_pars_fragment', c = THREE.ShaderChunk[k]; if (/vec3 AgXToneMapping\(/.test(c)) THREE.ShaderChunk[k] = c.replace(/vec3 AgXToneMapping\(/, 'vec3 AgXBase(') + '\nvec3 AgXToneMapping(vec3 c){c=AgXBase(c);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.28),0.);return pow(c,vec3(1.12))*1.10;}\n'; } // 채도와 대비를 조금 올린다
 const ren = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: !Q.bloom, powerPreference: 'high-performance' }); ren.toneMapping = THREE.AgXToneMapping; ren.shadowMap.enabled = Q.shadow > 0; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.info.autoReset = false;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .12, 9000); let comp, bloom, scale = 1;
-if (Q.bloom) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.ms })); comp.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .3, .55, .92); comp.addPass(bloom); comp.addPass(new OutputPass()); }
+if (Q.bloom) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.ms })); comp.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .3, .55, .92); comp.addPass(bloom); comp.addPass(new OutputPass());
+  // 깨진 점(NaN) 하나가 빛 번짐으로 검은 사각형이 되지 않게 걸러 낸다
+  const hp = bloom.materialHighPassFilter; hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if (any(isnan(texel)) || any(isinf(texel))) texel = vec4(0.,0.,0.,1.); texel = min(texel, vec4(200.));'); if (!hp.fragmentShader.includes('isnan')) console.warn('빛 번짐 거르기 실패'); }
 function size() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio, Q.px) * scale; ren.setPixelRatio(p); ren.setSize(w, h, false); comp?.setPixelRatio(p); comp?.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size();
+let resz = false; addEventListener('resize', () => { resz = true; }); size(); // 크기를 바꾸면 화면이 지워지므로 반드시 그리기 직전에만 바꾼다
 
 const world = new World(scene, Q, Math.min(8, ren.capabilities.getMaxAnisotropy())); let rider, tour, POI, snd, people, run = false, view = 'orbit', T = 0, flow = false;
 
@@ -89,7 +91,7 @@ let hintT = 0; function hint(s, n = 7) { const h = $('#hint'); h.textContent = s
 const clock = new THREE.Clock(); let acc = 0, fr = 0, trial = null, lock = 0, ft = 16, frame = 0; const orb = new THREE.Vector3();
 function tick() {
   requestAnimationFrame(tick); const raw = clock.getDelta(), dt = Math.min(.05, raw); T += dt; U.uTime.value = T % 3600; frame++; if (tw) { tw.t += dt; const k = Math.min(1, tw.t / tw.n), e = k * k * (3 - 2 * k); world.setTime((tw.a + tw.d * e) % 24); $('#rTime').value = world.h; label(); if (k >= 1) tw = null; } else if (flow && run) { world.setTime((world.h + dt * .05) % 24); if (frame % 30 === 0) { $('#rTime').value = world.h; label(); } }
-  step(dt); draw(); if (run && document.visibilityState === 'visible') { ft += (raw * 1000 - ft) * .04; if (frame > 240 && frame % 90 === 0) { if (trial) { if (ft > trial.ft * .93) { scale = trial.s; lock = frame + 5400; size(); } trial = null; } else if (ft > 27 && scale > .56 && frame > lock) { trial = { ft, s: scale }; scale -= .15; size(); } } }
+  if (resz) { resz = false; size(); } step(dt); draw(); if (run && document.visibilityState === 'visible') { ft += (raw * 1000 - ft) * .04; if (frame > 240 && frame % 90 === 0) { if (trial) { if (ft > trial.ft * .93) { scale = trial.s; lock = frame + 5400; resz = true; } trial = null; } else if (ft > 27 && scale > .56 && frame > lock) { trial = { ft, s: scale }; scale -= .15; resz = true; } } }
 }
 let up2 = 0; const lift = dt => { const w = innerWidth, h = innerHeight, on = !touch ? 0 : w < h ? (tour.cur ? .205 : .05) : h < 560 && tour.cur ? .19 : 0; if (!on && up2 < .001) { if (up2) { up2 = 0; cam.clearViewOffset(); } return; } up2 += (on - up2) * Math.min(1, dt * 3.5); cam.setViewOffset(w, h, 0, h * up2, w, h); }; // 세로 화면에서 자막이 자전거를 가리지 않게 화면을 올린다
 const fw = new THREE.Vector3(), evFar = () => { for (const id of evSeen) { const e = evL.find(q => q.id === id), g = people.where(e, rider.x, rider.y); if (Math.hypot(g.x - rider.x, g.y - rider.y) > e.r + 25) evSeen.delete(id); } };

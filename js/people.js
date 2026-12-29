@@ -140,7 +140,7 @@ export class People {
       for (const p of g.P) {
         const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy); if (d > this.max || (d > 9 && dx * cam.dx + dy * cam.dy < -.15 * d - 4)) continue;
         if (rider && p.shy && d < 40) { const ex = p.x + p.ox - rider.x, ey = p.y + p.oy - rider.y, l = Math.hypot(ex, ey), f = ex * rc + ey * rs, sd = -ex * rs + ey * rc, reach = bell ? 9 : 1.1 + v * .42, high = rider.air && rider.z - p.z > 1.0; let want = 0; if (!high && (l < .95 || (f > -.4 && f < reach && Math.abs(sd) < (bell ? 1.7 : 1.0) && (v > .4 || bell)))) want = 1; if (want) { const side = sd >= 0 ? 1 : -1, k = dt * (l < 1.1 ? 5.5 : 2.6) * p.shy, nx = p.ox - rs * side * k, ny = p.oy + rc * side * k; if (w.ht(p.x + nx, p.y + ny) !== null && Math.hypot(nx, ny) < 2.2) { p.ox = nx; p.oy = ny; } p.hy = THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -1, 1); } else if (l > 2.4 && (p.ox || p.oy)) { const k = Math.min(1, dt * .9); p.ox -= p.ox * k; p.oy -= p.oy * k; if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0; } else if (l < 6 && !p.bend) p.hy += (THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -.9, .9) - p.hy) * Math.min(1, dt * 2) * (p.shy > .9 ? 1 : .2); }
-        p.fade = g.f * (1 - ss(this.max * .86, this.max, d)); K.put(p, d > this.far); this.count++;
+        p.fade = g.f * (1 - ss(this.max * .86, this.max, d)) * (d < 1.6 ? ss(.65, 1.5, d) : 1); if (p.fade < .02) continue; K.put(p, d > this.far); this.count++;
       }
     }
     K.end();

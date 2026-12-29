@@ -35,7 +35,7 @@ export const LM = `vec3 lmap(vec2 p){vec2 u=vec2((p.x+320.)/620.,(p.y+480.)/1080
 export function palaceMaterial({ us = 1024, map = null, ground = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .82, metalness: 0, side: ground ? THREE.FrontSide : THREE.DoubleSide, shadowSide: THREE.DoubleSide });
   m.customProgramCacheKey = () => `pal${map ? 1 : 0}${ground ? 1 : 0}`;
-  m.onBeforeCompile = s => {
+  m.onBeforeCompile = s => { // 면 가장자리에서는 전달값이 범위를 벗어날 수 있어 clamp로 묶는다(검은 사각형·번쩍임 방지)
     Object.assign(s.uniforms, U, { uUs: { value: us }, uMap: { value: map } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aCol;attribute vec4 aMeta;attribute vec2 aUv;uniform float uUs;varying vec4 vCol;varying vec3 vLit;flat varying float vLay;varying vec2 vT;varying vec3 vWp;`)
@@ -52,7 +52,7 @@ export function palaceMaterial({ us = 1024, map = null, ground = false } = {}) {
       ${NOISE}${TBN}${LM}
       vec3 T(float l,vec2 u){return texture(uTex,vec3(u.x,1.-u.y,l)).rgb;}`)
       .replace('#include <map_fragment>', `
-      int lay=int(vLay+.5);bool lmf=lay>=64;if(lmf)lay-=64;vec3 zp=vec3(vWp.x,-vWp.z,vWp.y);vec3 lit=vLit;vec2 nuv=vT;float nl=float(lay),nk=1.;
+      int lay=int(vLay+.5);bool lmf=lay>=64;if(lmf)lay-=64;vec3 zp=vec3(vWp.x,-vWp.z,vWp.y);vec3 lit=clamp(vLit,0.,1.);vec2 nuv=vT;float nl=float(lay),nk=1.;
       #ifdef GROUND
         lit=lmap(zp.xy);float d=(lit.z-.5)*80.;lit.z=lit.y;vec2 g=zp.xy;float n0=vn2(g*.045),n1=vn2(g*.31+7.),n2=vn2(g*.012+3.);
         vec3 dirt=mix(T(14.,g/14.),T(14.,g.yx/5.3),.45);vec3 gr=T(15.,g/5.)*mix(.75,1.1,n0);
@@ -81,7 +81,7 @@ export function palaceMaterial({ us = 1024, map = null, ground = false } = {}) {
         #ifdef ASSET
           vec3 tx=texture2D(uMap,vT).rgb;diffuseColor.rgb=tx*1.12;nk=0.;
         #else
-          vec3 tx=T(float(lay),vT);diffuseColor.rgb=tx*pow(vCol.rgb,vec3(2.2));
+          vec3 tx=T(float(lay),vT);diffuseColor.rgb=tx*pow(clamp(vCol.rgb,0.,1.),vec3(2.2));
           float mv=vn3(zp*.55)*.6+vn3(zp*2.7)*.4;diffuseColor.rgb*=mix(.80,1.16,mv);
         #endif
         if(lmf)lit=lmap(zp.xy).xyy;
@@ -91,7 +91,7 @@ export function palaceMaterial({ us = 1024, map = null, ground = false } = {}) {
       {vec3 nt=texture(uNrm,vec3(nuv.x,1.-nuv.y,nl)).xyz*2.-1.;normal=normalize(tbn(-vViewPosition,normal,nuv)*vec3(nt.xy*nk,max(nt.z,.2)));}
       #endif`)
       .replace('#include <aomap_fragment>', `
-      float ao=lit.x*lit.x;reflectedLight.indirectDiffuse*=pow(ao,.58)*1.02+.07;reflectedLight.indirectSpecular*=ao;
+      float ao=max(lit.x*lit.x,1e-4);reflectedLight.indirectDiffuse*=pow(ao,.58)*1.02+.07;reflectedLight.indirectSpecular*=ao;
       float dk=smoothstep(.004,.10,ao);reflectedLight.directDiffuse*=dk;reflectedLight.directSpecular*=dk*.6;
       totalEmissiveRadiance+=diffuseColor.rgb*(uModC*(uMod*lit.y*lit.y)+uPastC*(uPast*lit.z*lit.z));
       #if !defined(GROUND) && !defined(ASSET)
@@ -209,7 +209,7 @@ const waterShader = { name: 'pond', uniforms: { color: { value: null }, tDiffuse
   vertexShader: `uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
   fragmentShader: `uniform sampler2D tDiffuse;uniform vec3 deep,amb;uniform float t;varying vec4 vUv;varying vec3 w;${NOISE}
   float H(vec2 p){return vn2(p*.55+t*.11)*.6+vn2(p*1.7-t*.19)*.28+vn2(p*4.3+t*.33)*.12;}
-  void main(){vec2 p=w.xz;float e=.12;vec2 g=vec2(H(p+vec2(e,0.))-H(p-vec2(e,0.)),H(p+vec2(0.,e))-H(p-vec2(0.,e)))/(2.*e);vec3 V=normalize(cameraPosition-w);float ds=length(cameraPosition-w);vec3 N=normalize(vec3(-g.x*.10,1.,-g.y*.10));float f=.04+.96*pow(1.-max(dot(N,V),0.),4.2);
+  void main(){vec2 p=w.xz;float e=.12;vec2 g=vec2(H(p+vec2(e,0.))-H(p-vec2(e,0.)),H(p+vec2(0.,e))-H(p-vec2(0.,e)))/(2.*e);vec3 V=normalize(cameraPosition-w);float ds=length(cameraPosition-w);vec3 N=normalize(vec3(-g.x*.10,1.,-g.y*.10));float f=.04+.96*pow(clamp(1.-dot(N,V),0.,1.),4.2);
     vec4 u=vUv;u.xy+=g*vec2(.022,.05)*u.w;vec3 r=texture2DProj(tDiffuse,u).rgb;vec3 c=mix(deep+amb*.09,r*.92,clamp(f*1.25+.10,0.,.95));gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -226,7 +226,7 @@ function cityMaterial() {
         float wd=mix(step(.22,f.x)*step(f.x,.80)*step(.28,f.y)*step(f.y,.78),step(.07,f.x)*step(f.x,.95)*step(.20,f.y),tall);if(tall>.5&&r>.55)wd=step(.24,f.y);
         float fw=clamp(fwidth(u.x)/cs.x*1.2+fwidth(u.y)/cs.y*1.2,0.,1.);wd=mix(wd,.5,smoothstep(.35,1.,fw));
         float h=h21(c+floor(r*997.));float on=smoothstep(.0,.02,h-mix(.70,.52+.25*r,tall));vec3 wc=mix(vec3(1.,.74,.44),vec3(.82,.92,1.),step(.62,fract(h*7.+r)*(.5+.5*tall)));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.10,.13),wd*.80);{float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);totalEmissiveRadiance+=fogColor*wd*(.07+.42*fr)*(.75+.5*h);}totalEmissiveRadiance+=wc*wd*on*uNight*(.12+.42*fract(h*31.));}`); };
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.10,.13),wd*.80);{float fr=pow(clamp(1.-abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);totalEmissiveRadiance+=fogColor*wd*(.07+.42*fr)*(.75+.5*h);}totalEmissiveRadiance+=wc*wd*on*uNight*(.12+.42*fract(h*31.));}`); };
   return m;
 }
 const glowTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
