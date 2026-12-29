@@ -1,4 +1,4 @@
-// 주변 소리를 모두 계산으로 만든다: 바람, 새, 풀벌레, 도시, 바퀴 소리, 벨
+// 주변 소리를 모두 계산으로 만든다: 바람, 새, 풀벌레, 도시, 바퀴 소리
 export class Sound {
   start() {
     if (this.c) return; const c = this.c = new (window.AudioContext || window.webkitAudioContext)(); c.resume?.(); this.m = c.createGain(); this.m.gain.value = .0001; this.m.connect(c.destination); this.m.gain.linearRampToValueAtTime(.55, c.currentTime + 2);
@@ -9,7 +9,6 @@ export class Sound {
   mute(v) { if (this.c) this.m.gain.setTargetAtTime(v ? 0 : .55, this.c.currentTime, .2); }
   era(e) { this.e = e; }
   tone(f, t, l, g, type = 'sine', f2) { const c = this.c, o = c.createOscillator(), k = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + l); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(g, t + .008); k.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(k).connect(this.m); o.start(t); o.stop(t + l + .02); }
-  bell() { const t = this.c.currentTime; for (const d of [0, .16]) for (const [f, g] of [[2210, .16], [3340, .10], [5480, .05]]) this.tone(f, t + d, 1.1, g); }
   chime() { const t = this.c.currentTime; [523.3, 587.3, 784, 880].forEach((f, i) => { this.tone(f, t + i * .13, 1.8, .13); this.tone(f * 2.01, t + i * .13, .9, .035); }); }
   // 행사 소리: 큰북, 북 테, 나각, 박 (멀수록 작게)
   noiseHit(t, l, f, g) { const c = this.c, s = c.createBufferSource(), x = c.createBiquadFilter(), k = c.createGain(); s.buffer = this.noise; x.type = 'bandpass'; x.frequency.value = f; x.Q.value = 1.2; k.gain.setValueAtTime(g, t); k.gain.exponentialRampToValueAtTime(.0001, t + l); s.connect(x).connect(k).connect(this.m); s.start(t, Math.random() * 3); s.stop(t + l + .02); }

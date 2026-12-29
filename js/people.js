@@ -1,6 +1,6 @@
 // 궁궐 사람들: 시대와 시간에 따라 나타나는 인물과 행사
 import * as THREE from 'three';
-import { Crowd, PROP } from './figure.js?v=97d3c519';
+import { Crowd, PROP } from './figure.js?v=b32abbcf';
 
 const PI = Math.PI, N = PI / 2, S = -PI / 2, E = 0, W = PI, TAU = PI * 2, C0 = -1; // 바라보는 방향, 궁궐 중심축
 const hex = h => new THREE.Color().setHex(h), pick = (r, A) => A[r() * A.length | 0], ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -38,7 +38,7 @@ class Route {
 const ring = (cx, cy, w, h, r) => { const p = [], q = [[cx + w / 2 - r, cy + h / 2 - r, N], [cx + w / 2 - r, cy - h / 2 + r, 0], [cx - w / 2 + r, cy - h / 2 + r, S], [cx - w / 2 + r, cy + h / 2 - r, W]]; for (const [x, y, a] of q) for (let k = 0; k <= 8; k++) { const g = a - k / 8 * N; p.push(x + Math.cos(g) * r, y + Math.sin(g) * r); } const x0 = cx + 8; return [x0, cy + h / 2, ...p, x0, cy + h / 2]; };
 
 export class People {
-  constructor(world, dens) { this.w = world; this.dens = dens; this.G = []; this.far = 30; this.max = 175; this.bellT = -9; this.R = seed(1395); this.crowd = new Crowd(world.root, world.q.shadow > 0); this.t = 0; this.lead = {}; this.o = {}; this.count = 0; }
+  constructor(world, dens) { this.w = world; this.dens = dens; this.G = []; this.far = 30; this.max = 175; this.R = seed(1395); this.crowd = new Crowd(world.root, world.q.shadow > 0); this.t = 0; this.lead = {}; this.o = {}; this.count = 0; }
   // 사람 하나
   man(g, k, o = {}) { const p = { k, x: 0, y: 0, z: 0, a: 0, c1: hex(WHITE), c2: hex(WHITE), prop: 0, v: 0, s: .95 + this.R() * .08, amp: 0, ph: this.R() * TAU, sit: 0, bend: 0, aL: 0, eL: 0, aR: 0, eR: 0, rL: 0, rR: 0, hy: 0, hp: 0, fade: 0, glow: 0, ox: 0, oy: 0, r: this.R() * 100, pose: 'idle', shy: 1, init: false, ...o }; if (typeof o.c1 === 'number') p.c1 = hex(o.c1); if (typeof o.c2 === 'number') p.c2 = hex(o.c2); if (typeof o.prop === 'string') p.prop = PROP[o.prop] ?? 0; POSE[p.pose](p); p.b = [p.aL, p.eL, p.aR, p.eR, p.rL, p.rR]; g.P.push(p); return p; }
   group(era, h, up, x = 0, y = 0, R = 60) { const g = { era, h, up, P: [], x, y, R, f: 0 }; this.G.push(g); return g; }
@@ -127,19 +127,18 @@ export class People {
   townNow(n) { const R = this.R, rt = this.rt.modern; for (const [h, m] of [[[6.5, 20], 1], [[20, 24], .45]]) { const g = this.group('modern', h, (g, t, dt) => { for (const p of g.P) p.rt ? this.walker(p, t, dt) : this.breathe(p, t); }, 0, -375, 120); for (const [r, k] of [['광장길4', 10], ['광장길3', 7]]) for (let i = 0; i < n(k * m); i++) { const [kind, o] = this.dress(); this.walk(g, kind, rt[r], R() * 300, 1 + R() * .3, (R() - .5) * 1.0, { ...o, pose: 'idle' }, R() < .25 ? 8 : 0); } this.talk(g, -20, -396, n(4 * m), () => this.dress()); this.talk(g, 9, -372, n(3 * m), () => this.dress()); } }
 
   setDens(on) { this.off = !on; }
-  bell(t) { this.bellT = t; }
   event(x, y) { if (this.off) return null; for (const e of EVENTS) { if (!isOn(e, this.w)) continue; const q = this.where(e, x, y); if (q && Math.hypot(q.x - x, q.y - y) < e.r) return e; } return null; }
   where(e, x = 0, y = 0) { if (!e.lead) return e; let b = null, d = 1e9; for (const p of this.lead[e.lead]) { const l = Math.hypot(p.x - x, p.y - y); if (l < d) { d = l; b = p; } } return b; }
   // 움직이는 행사로 갈 때는 일행 앞쪽 길 위에 세운다
   goTo(e) { if (!e.lead) return [e.x, e.y - (e.id.startsWith('e_guard') ? 5 : e.id === 'e_court' ? 34 : 0), e.a]; const p = this.lead[e.lead][0]; this.walker(p, this.t, 1); const r = p.rt; let s = p.s0 + this.t * p.v1, dir = 1; if (r.loop) s = ((s % r.L) + r.L) % r.L; else { s = ((s % (2 * r.L)) + 2 * r.L) % (2 * r.L); if (s > r.L) { s = 2 * r.L - s; dir = -1; } } let q = s + dir * 9; q = r.loop ? ((q % r.L) + r.L) % r.L : Math.min(r.L, Math.max(0, q)); if (Math.abs(q - s) < 4) q = s - dir * 12; const o = r.at(Math.min(r.L, Math.max(0, q)), {}); return [o.x - Math.sin(o.a) * 1.6, o.y + Math.cos(o.a) * 1.6, Math.atan2(p.y - o.y, p.x - o.x)]; }
 
   update(dt, rider, cam) {
-    this.t += dt; const t = this.t, w = this.w, K = this.crowd, cx = cam.x, cy = cam.y; K.begin(); this.count = 0; const v = rider ? Math.abs(rider.v) : 0, rc = rider ? Math.cos(rider.a) : 0, rs = rider ? Math.sin(rider.a) : 0, bell = t - this.bellT < 2.6;
+    this.t += dt; const t = this.t, w = this.w, K = this.crowd, cx = cam.x, cy = cam.y; K.begin(); this.count = 0; const v = rider ? Math.abs(rider.v) : 0, rc = rider ? Math.cos(rider.a) : 0, rs = rider ? Math.sin(rider.a) : 0;
     if (!this.off) for (const g of this.G) {
       if (g.era !== 'both' && g.era !== w.era) { g.f = 0; continue; } const on = within(w.h, g.h); g.f = on ? Math.min(1, g.f + dt * 1.6) : Math.max(0, g.f - dt * 1.6); if (g.f <= 0) continue; if (g.R < 1e9 && Math.hypot(g.x - cx, g.y - cy) - g.R > this.max) continue; g.up(g, t, dt);
       for (const p of g.P) {
         const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy); if (d > this.max || (d > 9 && dx * cam.dx + dy * cam.dy < -.15 * d - 4)) continue;
-        if (rider && p.shy && d < 40) { const ex = p.x + p.ox - rider.x, ey = p.y + p.oy - rider.y, l = Math.hypot(ex, ey), f = ex * rc + ey * rs, sd = -ex * rs + ey * rc, reach = bell ? 9 : 1.1 + v * .42, high = rider.air && rider.z - p.z > 1.0; let want = 0; if (!high && (l < .95 || (f > -.4 && f < reach && Math.abs(sd) < (bell ? 1.7 : 1.0) && (v > .4 || bell)))) want = 1; if (want) { const side = sd >= 0 ? 1 : -1, k = dt * (l < 1.1 ? 5.5 : 2.6) * p.shy, nx = p.ox - rs * side * k, ny = p.oy + rc * side * k; if (w.ht(p.x + nx, p.y + ny) !== null && Math.hypot(nx, ny) < 2.2) { p.ox = nx; p.oy = ny; } p.hy = THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -1, 1); } else if (l > 2.4 && (p.ox || p.oy)) { const k = Math.min(1, dt * .9); p.ox -= p.ox * k; p.oy -= p.oy * k; if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0; } else if (l < 6 && !p.bend) p.hy += (THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -.9, .9) - p.hy) * Math.min(1, dt * 2) * (p.shy > .9 ? 1 : .2); }
+        if (rider && p.shy && d < 40) { const ex = p.x + p.ox - rider.x, ey = p.y + p.oy - rider.y, l = Math.hypot(ex, ey), f = ex * rc + ey * rs, sd = -ex * rs + ey * rc, reach = 1.1 + v * .42, high = rider.air && rider.z - p.z > 1.0; let want = 0; if (!high && (l < .95 || (f > -.4 && f < reach && Math.abs(sd) < 1.0 && v > .4))) want = 1; if (want) { const side = sd >= 0 ? 1 : -1, k = dt * (l < 1.1 ? 5.5 : 2.6) * p.shy, nx = p.ox - rs * side * k, ny = p.oy + rc * side * k; if (w.ht(p.x + nx, p.y + ny) !== null && Math.hypot(nx, ny) < 2.2) { p.ox = nx; p.oy = ny; } p.hy = THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -1, 1); } else if (l > 2.4 && (p.ox || p.oy)) { const k = Math.min(1, dt * .9); p.ox -= p.ox * k; p.oy -= p.oy * k; if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0; } else if (l < 6 && !p.bend) p.hy += (THREE.MathUtils.clamp(wrap(Math.atan2(-ey, -ex) - p.a), -.9, .9) - p.hy) * Math.min(1, dt * 2) * (p.shy > .9 ? 1 : .2); }
         p.fade = g.f * (1 - ss(this.max * .86, this.max, d)) * (d < 1.6 ? ss(.65, 1.5, d) : 1); if (p.fade < .02) continue; K.put(p, d > this.far); this.count++;
       }
     }

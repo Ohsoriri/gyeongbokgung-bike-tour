@@ -9,7 +9,7 @@ const DATA = './data/';
 export const V3 = (x, y, z) => new THREE.Vector3(x, z, -y);      // 궁궐 좌표(동,북,위) → three 좌표
 
 export async function loadPack(name, onBytes) {
-  const r = await fetch(`${DATA}${name}.bin`); if (!r.ok) throw new Error(`${name} ${r.status}`);
+  const r = await fetch(`${DATA}${name}.bin?v=e02eda34`); if (!r.ok) throw new Error(`${name} ${r.status}`);
   const rd = r.body.getReader(), cs = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; cs.push(value); onBytes?.(value.length); }
   let buf = new Blob(cs); const h2 = new Uint8Array(await buf.slice(0, 2).arrayBuffer());
@@ -103,23 +103,27 @@ export function palaceMaterial({ us = 1024, map = null, ground = false } = {}) {
 
 // ---------------------------------------------------------------- 텍스처
 async function img(u) { const b = await (await fetch(u)).blob(); return createImageBitmap(b); }
-async function layerTextures(size, aniso, tick) {
-  const n = LAYERS.length, out = [];
-  const cv = document.createElement('canvas'); cv.width = cv.height = size; const cx = cv.getContext('2d', { willReadFrequently: true });
+// 그림은 한 장씩 열어 곧바로 그래픽 메모리로 보내고 비운다. 여러 장을 한꺼번에 펼치면 휴대폰에서 메모리가 모자라 불러오기가 멈춘다
+async function layerTextures(size, aniso, tick, up) {
+  const n = LAYERS.length, out = [], cv = document.createElement('canvas'); cv.width = cv.height = size; const cx = cv.getContext('2d', { willReadFrequently: true });
   for (const k of ['c', 'n']) {
-    const d = new Uint8Array(size * size * 4 * n);
-    const im = await Promise.all(LAYERS.map((_, i) => img(`${DATA}tex/${String(i).padStart(2, '0')}_${k}.webp`).then(x => (tick?.(), x))));
-    im.forEach((x, i) => { cx.drawImage(x, 0, 0, size, size); d.set(cx.getImageData(0, 0, size, size).data, i * size * size * 4); x.close(); });
+    const d = new Uint8Array(size * size * 4 * n), one = async i => { const x = await img(`${DATA}tex/${String(i).padStart(2, '0')}_${k}.webp`); cx.drawImage(x, 0, 0, size, size); d.set(cx.getImageData(0, 0, size, size).data, i * size * size * 4); x.close(); tick?.(); };
+    let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < n) await one(i++); }));
     const t = new THREE.DataArrayTexture(d, size, size, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; if (k === 'c') t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; out.push(t);
-  } return out;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; up(t); t.image.data = null; out.push(t);
+  } cv.width = cv.height = 1; return out;
 }
-async function tex2d(u, srgb, aniso = 4) { const b = await img(u); const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close(); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
+async function tex2d(u, srgb, aniso, up) {
+  const b = await (await fetch(u)).blob(), s = URL.createObjectURL(b), im = new Image(); im.src = s;
+  try { await Promise.race([im.decode(), new Promise((_, f) => setTimeout(f, 15000, new Error('그림 열기 시간 초과')))]); const t = new THREE.Texture(im); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; up(t); t.image = { width: im.width, height: im.height }; return t; } finally { im.src = ''; URL.revokeObjectURL(s); }
+}
 
 // 휴대폰용: 먼 건물은 큰 면만 그리도록 굵은 면 묶음을 넓이 순으로 다시 늘어놓는다
-function bigFirst(g, c, cut) {
-  const ix = g.index.array, P = g.attributes.position.array, n = c.lod[1] / 3 | 0, n0 = c.lod[0] / 3 | 0, k = c.s / 32767, A = new Float32Array(n), out = new ix.constructor(n * 3), ct = new Array(cut.length + 2).fill(0), cls = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { const a = ix[i * 3] * 4, b = ix[i * 3 + 1] * 4, d = ix[i * 3 + 2] * 4, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[a], vy = P[d + 1] - P[a + 1], vz = P[d + 2] - P[a + 2]; A[i] = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * .5 * k * k; let q = 0; while (q < cut.length && A[i] < cut[q]) q++; if (q === cut.length && i >= n0) q++; cls[i] = q; ct[q]++; }
+function bigFirst(g, c, cut, p) { // 기와지붕·담벽처럼 잔 조각이 모여 넓은 면은 조각이 작아도 남긴다(빼면 선만 남아 보인다)
+  const ix = g.index.array, P = g.attributes.position.array, n = c.lod[1] / 3 | 0, n0 = c.lod[0] / 3 | 0, k = c.s / 32767, A = new Float32Array(n), L = p.get(c.meta), sum = bigFirst.h ??= new Float32Array(1 << 18), id = new Int32Array(n), out = new ix.constructor(n * 3), ct = new Array(cut.length + 2).fill(0), cls = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const a = ix[i * 3] * 4, b = ix[i * 3 + 1] * 4, d = ix[i * 3 + 2] * 4, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[a], vy = P[d + 1] - P[a + 1], vz = P[d + 2] - P[a + 2]; A[i] = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * .5 * k * k; const l = L[a] & 63; if (l && l !== 2 && l !== 8) { const nx = Math.abs(uy * vz - uz * vy), ny = Math.abs(uz * vx - ux * vz), nz = Math.abs(ux * vy - uy * vx), f = nz > nx && nz > ny ? 0 : nx > ny ? 1 : 2, w = v => ((P[a + v] + P[b + v] + P[d + v]) / 3 * k + 400) / 2.5 | 0; sum[id[i] = ((((w(0) * 73 + w(1)) * 61 + w(2)) * 3 + f) * 19 + l) % 262144] += A[i]; } else id[i] = -1; }
+  for (let i = 0; i < n; i++) { const S = id[i] < 0 ? A[i] : Math.max(A[i], sum[id[i]] > 1.6 ? 9 : 0); let q = 0; while (q < cut.length && S < cut[q]) q++; if (q === cut.length && i >= n0) q++; cls[i] = q; ct[q]++; }
+  for (let i = 0; i < n; i++) if (id[i] >= 0) sum[id[i]] = 0;
   const at = []; let s = 0; for (const q of ct) { at.push(s); s += q; } for (let i = 0; i < n; i++) { const o = at[cls[i]]++ * 3; out[o] = ix[i * 3]; out[o + 1] = ix[i * 3 + 1]; out[o + 2] = ix[i * 3 + 2]; } ix.set(out, 0); return [(ct[0] + ct[1] + ct[2]) * 3, (ct[0] + ct[1]) * 3, ct[0] * 3]; // 기둥처럼 좁고 긴 면도 넓으면 남는다
 }
 function chunkMesh(p, c, mat, few) {
@@ -127,7 +131,7 @@ function chunkMesh(p, c, mat, few) {
   a('position', 'pos', 4, true); a('normal', 'nrm', 4, true); a('aUv', 'uv', 2, false); a('aCol', 'col', 4, true); a('aMeta', 'meta', 4, false);
   g.setIndex(new THREE.BufferAttribute(p.get(c.ix), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.rad ?? 1.5); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1));
   const m = new THREE.Mesh(g, mat); m.position.set(...c.c); m.scale.setScalar(c.s); m.castShadow = m.receiveShadow = true;
-  if (c.lod) { const n = c.ix[1]; m.userData = { x: c.c[0], y: c.c[1], r: c.s * (c.rad ?? 1.5), n: [n, c.lod[1], ...(few ? bigFirst(g, c, [.55, .14]) : [c.lod[0]])], l: 0 }; let keep; m.onBeforeShadow = () => { keep = g.drawRange.count; if (m.userData.d > 12) g.setDrawRange(0, Math.min(keep, c.lod[1])); }; m.onAfterShadow = () => g.setDrawRange(0, keep); }
+  if (c.lod) { const n = c.ix[1]; m.userData = { x: c.c[0], y: c.c[1], r: c.s * (c.rad ?? 1.5), n: [n, c.lod[1], ...(few ? bigFirst(g, c, [.55, .14], p) : [c.lod[0]])], l: 0 }; let keep; m.onBeforeShadow = () => { keep = g.drawRange.count; if (m.userData.d > 12) g.setDrawRange(0, Math.min(keep, c.lod[1])); }; m.onAfterShadow = () => g.setDrawRange(0, keep); }
   return m;
 }
 // ---------------------------------------------------------------- 간단한 메시 만들기(궁궐 재질과 같은 형식)
@@ -235,12 +239,12 @@ function glows(pts, color, size) { const g = new THREE.BufferGeometry(); g.setAt
 // ================================================================ 세계 조립
 export class World {
   constructor(scene, q, aniso) { this.scene = scene; this.q = q; this.aniso = aniso; this.root = new THREE.Group(); this.root.rotation.x = -Math.PI / 2; scene.add(this.root); this.both = new THREE.Group(); this.past = new THREE.Group(); this.modern = new THREE.Group(); this.root.add(this.both, this.past, this.modern); this.era = 'past'; this.fx = []; }
-  async load(onP) {
+  async load(onP, up) {
     const q = this.q; let got = 0, steps = 0; const tick = () => { steps++; onP(got, steps); }, by = n => { got += n; onP(got, steps); };
-    const [jp, w, both, past, assets, tx, lp, lm] = await Promise.all([loadPack('jump', by), loadPack('world', by), loadPack('both', by), loadPack('past', by), loadPack('assets', by), layerTextures(q.tex, this.aniso, tick), tex2d(`${DATA}tex/lm_past.webp`, false), tex2d(`${DATA}tex/lm_modern.webp`, false)]);
+    const [jp, w, both, past, assets, tx, lp, lm] = await Promise.all([loadPack('jump', by), loadPack('world', by), loadPack('both', by), loadPack('past', by), loadPack('assets', by), layerTextures(q.tex, this.aniso, tick, up), tex2d(`${DATA}tex/lm_past.webp`, false, 4, up), tex2d(`${DATA}tex/lm_modern.webp`, false, 4, up)]);
     [U.uTex.value, U.uNrm.value] = tx; this.lm = { past: lp, modern: lm }; U.uLm.value = lp; this.w = w; const mat = palaceMaterial();
     for (const c of both.chunks) this.both.add(chunkMesh(both, c, mat, q.few)); for (const c of past.chunks) this.past.add(chunkMesh(past, c, mat, q.few)); tick();
-    const am = {}; await Promise.all([...new Set(assets.chunks.map(c => c.tag))].map(async t => { am[t] = palaceMaterial({ us: 32767, map: await tex2d(`${DATA}tex/${t}_${q.asset}.webp`, true, this.aniso) }); tick(); })); for (const c of assets.chunks) this.both.add(chunkMesh(assets, c, am[c.tag]));
+    const am = {}; for (const t of new Set(assets.chunks.map(c => c.tag))) { const f = z => tex2d(`${DATA}tex/${t}_${z}.webp`, true, this.aniso, up); am[t] = palaceMaterial({ us: 32767, map: await f(q.asset).catch(e => { if (q.asset <= 2048) throw e; q.asset = 2048; return f(2048); }) }); tick(); } for (const c of assets.chunks) this.both.add(chunkMesh(assets, c, am[c.tag]));
     const g = k => w.get(w.data[k]); this.walk = { past: { v: g('walk_past'), e: g('edge_past') }, modern: { v: g('walk_modern'), e: g('edge_modern') } }; this.W = w.walk; const j = k => jp.get(jp.data[k]); this.low = { past: { v: j('lo_past'), e: j('le_past') }, modern: { v: j('lo_modern'), e: j('le_modern') } }; this.drop = 1.9; this.lamps = { past: g('lamp_past'), modern: g('lamp_modern') };
     this.gen = palaceMaterial({ us: 1 }); this.ground(g); this.terrain(g); this.trees(g); this.water(); this.oldCity(g); this.newCity(g); this.lampObjects(); this.sky = sky(); this.scene.add(this.sky); this.lights(); tick();
   }
