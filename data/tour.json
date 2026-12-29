@@ -1,0 +1,417 @@
+[
+ {
+  "id": "street",
+  "x": -6,
+  "y": -415,
+  "r": 17,
+  "ko": "육조거리와 광화문광장",
+  "en": "Yukjo Street, now Gwanghwamun Square",
+  "era": "both",
+  "tko": [
+   "광화문 앞으로 곧게 뻗은 이 길은 조선의 중심 관청이 늘어선 육조거리였습니다.",
+   "이조, 호조, 예조, 병조, 형조, 공조, 나라의 살림을 맡은 여섯 관청이 길 양쪽에 자리했지요.",
+   "지금은 세종대로와 광화문광장이 되었습니다.",
+   "시대를 바꾸어 같은 자리의 옛 모습과 오늘을 비교해 보세요."
+  ],
+  "ten": [
+   "This straight avenue in front of Gwanghwamun was once Yukjo Street, lined with the main offices of the Joseon government.",
+   "The six ministries, from Personnel and Taxation to War and Justice, stood on both sides of the road.",
+   "Today it is Sejong Boulevard and Gwanghwamun Square.",
+   "Switch the era to compare the same spot then and now."
+  ]
+ },
+ {
+  "id": "gwanghwamun",
+  "x": -5.8,
+  "y": -322,
+  "r": 16,
+  "ko": "광화문",
+  "en": "Gwanghwamun Gate",
+  "era": "both",
+  "tko": [
+   "경복궁의 정문, 광화문입니다.",
+   "1395년 경복궁과 함께 세워졌고, 임진왜란 때 불탄 뒤 고종 때 다시 지어졌습니다.",
+   "일제강점기에는 궁궐 동쪽으로 옮겨졌고, 한국전쟁 때 문루가 불에 탔습니다.",
+   "2010년에 원래 자리로 돌아왔고, 2023년에는 문 앞의 월대도 복원되었습니다.",
+   "세 개의 무지개문 가운데 한가운데는 임금이 다니던 길입니다."
+  ],
+  "ten": [
+   "This is Gwanghwamun, the main gate of Gyeongbokgung Palace.",
+   "It was built with the palace in 1395, burned during the Japanese invasions of the 1590s, and was rebuilt under King Gojong.",
+   "During the colonial period it was moved to the east side of the palace, and its wooden pavilion burned in the Korean War.",
+   "It returned to its original place in 2010, and the ceremonial terrace in front was restored in 2023.",
+   "Of the three arches, the central one was reserved for the king."
+  ]
+ },
+ {
+  "id": "heungnyemun",
+  "x": -1,
+  "y": -203,
+  "r": 14,
+  "ko": "흥례문",
+  "en": "Heungnyemun Gate",
+  "era": "both",
+  "tko": [
+   "흥례문은 광화문을 지나 만나는 두 번째 문입니다.",
+   "1916년, 조선총독부는 청사를 짓기 위해 이 일대를 헐어 버렸습니다.",
+   "총독부 건물은 1990년대에 철거되었고, 흥례문은 2001년에 다시 세워졌습니다."
+  ],
+  "ten": [
+   "Heungnyemun is the second gate you meet after passing Gwanghwamun.",
+   "In 1916 the Japanese Government-General tore this area down to build its headquarters.",
+   "That building was demolished in the 1990s, and Heungnyemun stood here again in 2001."
+  ]
+ },
+ {
+  "id": "yeongjegyo",
+  "x": -1,
+  "y": -146,
+  "r": 9,
+  "ko": "영제교와 금천",
+  "en": "Yeongjegyo Bridge",
+  "era": "both",
+  "tko": [
+   "궁궐에 들어온 사람은 반드시 이 물길, 금천을 건넜습니다.",
+   "맑은 물에 마음을 씻고 임금 앞에 나아간다는 뜻이 담겨 있습니다.",
+   "다리 이름은 영제교이고, 물가에는 나쁜 기운을 막는 돌짐승이 엎드려 있습니다."
+  ],
+  "ten": [
+   "Everyone who entered the palace had to cross this stream, the Geumcheon.",
+   "The clear water was meant to cleanse the heart before meeting the king.",
+   "The bridge is called Yeongjegyo, and stone creatures crouch beside the water to keep evil away."
+  ]
+ },
+ {
+  "id": "geunjeongmun",
+  "x": -1,
+  "y": -111,
+  "r": 9,
+  "ko": "근정문",
+  "en": "Geunjeongmun Gate",
+  "era": "both",
+  "tko": [
+   "근정문은 으뜸 전각 근정전으로 들어가는 문입니다.",
+   "고종 때 다시 지은 건물이 그대로 남아 보물로 지정되어 있습니다.",
+   "조선의 여러 임금이 이곳에서 즉위식을 올렸습니다."
+  ],
+  "ten": [
+   "Geunjeongmun is the gate to the throne hall, Geunjeongjeon.",
+   "The building from King Gojong's reign still stands and is a designated Treasure of Korea.",
+   "Several Joseon kings held their enthronement ceremonies here."
+  ]
+ },
+ {
+  "id": "geunjeongjeon",
+  "x": -1,
+  "y": -55,
+  "r": 17,
+  "ko": "근정전",
+  "en": "Geunjeongjeon Hall",
+  "era": "both",
+  "tko": [
+   "경복궁의 중심, 근정전입니다. 이름에는 부지런히 나라를 다스리라는 뜻이 담겨 있습니다.",
+   "임금의 즉위식과 신하들의 조회, 외국 사신을 맞는 큰 행사가 이곳에서 열렸습니다.",
+   "마당 양옆의 작은 비석은 품계석으로, 문관은 동쪽, 무관은 서쪽에 벼슬 순서대로 섰습니다.",
+   "바닥에 깔린 거친 돌은 박석입니다. 햇빛이 눈부시게 반사되는 것을 막고 빗물을 자연스럽게 흘려보냅니다."
+  ],
+  "ten": [
+   "This is Geunjeongjeon, the heart of the palace. Its name means diligent governance.",
+   "Enthronements, royal audiences, and receptions for foreign envoys were held here.",
+   "The small stones on both sides mark court ranks, with civil officials on the east and military officials on the west.",
+   "The rough granite paving softens the glare of the sun and lets rainwater drain away."
+  ]
+ },
+ {
+  "id": "throne",
+  "x": -1,
+  "y": -10.5,
+  "r": 5,
+  "ko": "어좌와 일월오봉도",
+  "en": "The Throne and the Five Peaks",
+  "era": "both",
+  "tko": [
+   "임금이 앉던 자리, 어좌입니다.",
+   "뒤에 놓인 그림은 일월오봉도입니다. 해와 달, 다섯 봉우리와 소나무, 물결을 그렸습니다.",
+   "이 그림은 임금이 있는 곳이면 어디든 함께 놓여, 왕의 권위와 나라의 평안을 상징했습니다."
+  ],
+  "ten": [
+   "This is the royal throne.",
+   "Behind it stands the painting of the Sun, Moon and Five Peaks, with pine trees and rolling waves.",
+   "The screen was placed wherever the king sat, as a symbol of royal authority and a peaceful realm."
+  ]
+ },
+ {
+  "id": "corridor",
+  "x": 51,
+  "y": -50,
+  "r": 8,
+  "ko": "근정전 회랑",
+  "en": "The Colonnade of Geunjeongjeon",
+  "era": "both",
+  "tko": [
+   "근정전을 둘러싼 긴 회랑입니다.",
+   "끝없이 이어지는 붉은 기둥 사이로 빛이 스며들어, 사진을 찍는 사람들이 가장 사랑하는 곳이기도 합니다.",
+   "조선 시대에는 창고와 관원들의 업무 공간으로도 쓰였습니다."
+  ],
+  "ten": [
+   "This is the long colonnade that surrounds the throne hall.",
+   "Light slips between the endless rows of red pillars, making it a favorite spot for photographers.",
+   "In the Joseon era, parts of it served as storage and working space for officials."
+  ]
+ },
+ {
+  "id": "sajeongjeon",
+  "x": -1,
+  "y": 40,
+  "r": 8,
+  "ko": "사정전",
+  "en": "Sajeongjeon Hall",
+  "era": "both",
+  "tko": [
+   "사정전은 임금이 평소에 나랏일을 보던 편전입니다.",
+   "깊이 생각하여 정치를 하라는 뜻의 이름은 조선의 개국 공신 정도전이 지었습니다.",
+   "세종을 비롯한 조선 전기의 임금들이 이 자리에서 신하들과 나랏일을 의논했습니다."
+  ],
+  "ten": [
+   "Sajeongjeon was the king's everyday office.",
+   "Its name, which means to think deeply before governing, was given by Jeong Dojeon, a founder of the Joseon state.",
+   "On this site, King Sejong and other early Joseon kings discussed state affairs with their officials."
+  ]
+ },
+ {
+  "id": "gangnyeongjeon",
+  "x": -1,
+  "y": 81,
+  "r": 8,
+  "ko": "강녕전",
+  "en": "Gangnyeongjeon Hall",
+  "era": "both",
+  "tko": [
+   "강녕전은 임금이 잠을 자고 쉬던 침전입니다.",
+   "일제강점기에 창덕궁의 불탄 전각을 다시 짓는 재료로 쓰려고 헐렸습니다.",
+   "지금의 건물은 1995년에 복원한 것입니다."
+  ],
+  "ten": [
+   "Gangnyeongjeon was the king's residence, where he slept and rested.",
+   "During the colonial period it was taken apart so its timber could be used to rebuild burned halls at Changdeokgung Palace.",
+   "The building you see today was restored in 1995."
+  ]
+ },
+ {
+  "id": "gyotaejeon",
+  "x": -1,
+  "y": 128,
+  "r": 8,
+  "ko": "교태전과 아미산",
+  "en": "Gyotaejeon and Amisan Garden",
+  "era": "both",
+  "tko": [
+   "교태전은 왕비가 머물던 침전으로, 지붕에 용마루가 없는 것이 특징입니다.",
+   "뒤뜰의 아미산은 계단식으로 꾸민 작은 동산입니다.",
+   "붉은 벽돌로 쌓은 육각형 굴뚝에는 매화와 학, 불가사리 같은 무늬가 새겨져 있으며 보물로 지정되었습니다."
+  ],
+  "ten": [
+   "Gyotaejeon was the queen's residence. Its roof is known for having no main ridge.",
+   "Behind it lies Amisan, a small terraced garden.",
+   "The hexagonal brick chimneys, decorated with plum blossoms, cranes and mythical animals, are a designated Treasure."
+  ]
+ },
+ {
+  "id": "gyeonghoeru",
+  "x": -68,
+  "y": 120,
+  "r": 12,
+  "ko": "경회루",
+  "en": "Gyeonghoeru Pavilion",
+  "era": "both",
+  "tko": [
+   "연못 위에 떠 있는 듯한 이 누각은 경회루입니다. 나라에 경사가 있거나 사신이 왔을 때 잔치를 베풀던 곳입니다.",
+   "태종 때인 1412년에 크게 지었고, 임진왜란으로 불탄 뒤 1867년에 다시 세웠습니다.",
+   "마흔여덟 개의 돌기둥이 누각을 받치는데, 바깥 기둥은 네모나고 안쪽 기둥은 둥급니다. 땅은 네모나고 하늘은 둥글다는 생각을 담은 것입니다.",
+   "밤이 되면 물에 비친 모습이 특히 아름답습니다. 시간을 밤으로 바꾸어 보세요."
+  ],
+  "ten": [
+   "This pavilion, which seems to float on the pond, is Gyeonghoeru. State banquets for celebrations and foreign envoys were held here.",
+   "King Taejong had it built on a grand scale in 1412. It burned in the 1590s and was rebuilt in 1867.",
+   "Forty-eight stone pillars hold it up. The outer ones are square and the inner ones are round, reflecting the belief that the earth is square and heaven is round.",
+   "Its reflection is especially beautiful at night. Try changing the time to night."
+  ]
+ },
+ {
+  "id": "sujeongjeon",
+  "x": -94,
+  "y": 22,
+  "r": 11,
+  "ko": "수정전",
+  "en": "Sujeongjeon Hall",
+  "era": "both",
+  "tko": [
+   "수정전이 있는 이 자리에는 세종 때 집현전이 있었습니다.",
+   "젊은 학자들이 밤늦도록 책을 읽고 연구하던 곳으로, 훈민정음과도 인연이 깊습니다.",
+   "지금의 건물은 고종 때 지은 것으로, 1894년 갑오개혁 때는 군국기무처로 쓰였습니다."
+  ],
+  "ten": [
+   "This is where the Hall of Worthies stood in the time of King Sejong.",
+   "Young scholars studied here late into the night, and it is closely tied to the creation of the Korean alphabet, Hangeul.",
+   "The present building dates from King Gojong's reign and housed the reform council during the Gabo Reform of 1894."
+  ]
+ },
+ {
+  "id": "gwannae",
+  "x": -150,
+  "y": 7,
+  "r": 13,
+  "ko": "궐내각사 터",
+  "en": "Site of the Inner Palace Offices",
+  "era": "both",
+  "tko": [
+   "이 일대는 궁궐 안의 관청, 궐내각사가 빼곡하던 곳입니다.",
+   "임금의 비서실인 승정원, 학문을 맡은 홍문관, 약을 짓던 내의원이 모여 있었습니다.",
+   "고종이 다시 지은 경복궁에는 오백 채가 넘는 건물이 있었지만, 일제강점기에 대부분 사라졌습니다.",
+   "과거로 시대를 바꾸면 추정하여 되살린 건물들을 볼 수 있습니다."
+  ],
+  "ten": [
+   "This area was once crowded with government offices inside the palace.",
+   "They included the Royal Secretariat, the Office of Special Advisors, and the royal pharmacy.",
+   "The palace rebuilt by King Gojong had more than five hundred buildings, but most were lost during the colonial period.",
+   "Switch to the past to see buildings recreated here by estimation."
+  ]
+ },
+ {
+  "id": "donggung",
+  "x": 81,
+  "y": 35,
+  "r": 14,
+  "ko": "동궁",
+  "en": "Donggung, the Crown Prince's Compound",
+  "era": "both",
+  "tko": [
+   "해가 떠오르는 동쪽에 자리한 동궁은 다음 임금이 될 세자의 공간입니다.",
+   "자선당은 세자와 세자빈이 살던 집이고, 비현각은 세자가 공부하고 일을 보던 곳입니다.",
+   "자선당 건물은 일제강점기에 일본으로 실려 갔다가 관동대지진 때 불탔습니다.",
+   "지금의 건물은 1999년에 복원했습니다."
+  ],
+  "ten": [
+   "Donggung, in the east where the sun rises, belonged to the crown prince, the next king.",
+   "Jaseondang was home to the prince and his wife, and Bihyeongak was where he studied and worked.",
+   "The original Jaseondang was shipped to Japan during the colonial period and burned in the Great Kanto Earthquake.",
+   "The buildings here today were restored in 1999."
+  ]
+ },
+ {
+  "id": "jagyeongjeon",
+  "x": 89.5,
+  "y": 171,
+  "r": 11,
+  "ko": "자경전과 십장생 굴뚝",
+  "en": "Jagyeongjeon and the Longevity Chimney",
+  "era": "both",
+  "tko": [
+   "자경전은 고종의 양어머니인 신정왕후 조대비를 위해 지은 집입니다.",
+   "뒷담의 십장생 굴뚝에는 해와 산, 물, 소나무, 거북, 학, 사슴처럼 오래 사는 것들이 새겨져 있습니다.",
+   "어른의 건강과 장수를 비는 마음을 담은 이 굴뚝은 보물로 지정되어 있습니다."
+  ],
+  "ten": [
+   "Jagyeongjeon was built for Queen Dowager Sinjeong, the adoptive mother of King Gojong.",
+   "The chimney in the rear wall shows symbols of long life, such as the sun, mountains, water, pines, turtles, cranes and deer.",
+   "Made as a wish for her health and long life, the chimney is a designated Treasure."
+  ]
+ },
+ {
+  "id": "hyangwonjeong",
+  "x": -10,
+  "y": 462,
+  "r": 11,
+  "ko": "향원정",
+  "en": "Hyangwonjeong Pavilion",
+  "era": "both",
+  "tko": [
+   "연못 가운데 섬에 세운 육각형 이층 정자, 향원정입니다.",
+   "향기가 멀리 퍼진다는 뜻으로, 고종이 건청궁을 지으면서 함께 꾸민 뜰입니다.",
+   "섬으로 건너가는 취향교는 한국전쟁 때 부서진 뒤 남쪽에 놓였다가, 2021년에 원래 자리인 북쪽으로 돌아왔습니다."
+  ],
+  "ten": [
+   "This hexagonal, two-story pavilion on an island in the pond is Hyangwonjeong.",
+   "Its name means a fragrance that travels far. King Gojong created this garden alongside Geoncheonggung.",
+   "The bridge, Chwihyanggyo, was destroyed in the Korean War and rebuilt on the south side. In 2021 it returned to its original place on the north."
+  ]
+ },
+ {
+  "id": "geoncheonggung",
+  "x": -20,
+  "y": 476,
+  "r": 12,
+  "ko": "건청궁",
+  "en": "Geoncheonggung Residence",
+  "era": "both",
+  "tko": [
+   "건청궁은 고종과 명성황후가 머물던 곳으로, 사대부 집을 닮아 단청을 하지 않았습니다.",
+   "1887년, 우리나라에서 처음으로 이곳에 전등이 켜졌습니다.",
+   "그러나 1895년 10월 8일, 명성황후가 일본인들에게 시해된 비극의 현장이기도 합니다.",
+   "헐렸던 건물은 2007년에 복원되었습니다."
+  ],
+  "ten": [
+   "Geoncheonggung was the residence of King Gojong and Empress Myeongseong. It resembles an aristocrat's house, without painted decoration.",
+   "In 1887, the first electric lights in Korea were lit here.",
+   "It is also the scene of a tragedy. On October 8, 1895, Empress Myeongseong was assassinated here by Japanese attackers.",
+   "The demolished buildings were restored in 2007."
+  ]
+ },
+ {
+  "id": "jibokjae",
+  "x": -97,
+  "y": 499,
+  "r": 12,
+  "ko": "집옥재",
+  "en": "Jibokjae, the Royal Library",
+  "era": "both",
+  "tko": [
+   "집옥재는 고종이 책을 모아 두고 외국 사신을 만나던 서재입니다.",
+   "벽돌로 쌓은 벽과 둥근 창에서 당시 유행하던 청나라풍을 볼 수 있습니다.",
+   "양옆으로 이층 정자 팔우정과 협길당이 이어져 있습니다."
+  ],
+  "ten": [
+   "Jibokjae was King Gojong's library, where he kept his books and received foreign envoys.",
+   "Its brick walls and round windows show the Chinese style that was in fashion at the time.",
+   "It is joined to Parujeong, a two-story pavilion, on one side and Hyeopgildang on the other."
+  ]
+ },
+ {
+  "id": "taewonjeon",
+  "x": -262,
+  "y": 458,
+  "r": 14,
+  "ko": "태원전",
+  "en": "Taewonjeon Shrine",
+  "era": "both",
+  "tko": [
+   "태원전은 조선을 세운 태조의 초상화를 모시던 곳입니다.",
+   "나중에는 왕실의 장례 때 관을 모시는 빈전으로 쓰였습니다.",
+   "궁궐에서 가장 조용한 이곳은 2005년에 복원되었습니다."
+  ],
+  "ten": [
+   "Taewonjeon housed the portrait of King Taejo, the founder of the Joseon dynasty.",
+   "Later it was used as a hall for royal coffins before burial.",
+   "This quietest corner of the palace was restored in 2005."
+  ]
+ },
+ {
+  "id": "sinmumun",
+  "x": -147,
+  "y": 528,
+  "r": 10,
+  "ko": "신무문",
+  "en": "Sinmumun Gate",
+  "era": "both",
+  "tko": [
+   "신무문은 경복궁의 북문입니다.",
+   "음기가 강하다고 여겨 평소에는 닫아 두고 특별한 일이 있을 때만 열었습니다.",
+   "문 너머로는 북악산이 솟아 있고, 오늘날에는 푸른 기와를 얹은 청와대가 마주 보입니다."
+  ],
+  "ten": [
+   "Sinmumun is the north gate of the palace.",
+   "The north was thought to hold strong dark energy, so the gate was usually kept shut and opened only on special occasions.",
+   "Mount Bugak rises beyond it, and today the blue-tiled Cheong Wa Dae, the former presidential residence, stands across the road."
+  ]
+ }
+]
