@@ -8,11 +8,12 @@
 <meta property="og:type" content="website"><meta property="og:title" content="경복궁 자전거 투어"><meta property="og:description" content="자전거를 타고 1890년대와 오늘의 경복궁을 돌아보는 3D 투어. 설치 없이 휴대폰과 컴퓨터에서 바로 열립니다."><meta property="og:image" content="https://ohsoriri.github.io/gyeongbokgung-bike-tour/preview.jpg"><meta property="og:url" content="https://ohsoriri.github.io/gyeongbokgung-bike-tour/"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12241f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=85c3cd51">
+<link rel="stylesheet" href="style.css?v=a52d2845">
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="경복궁 3D 화면"></canvas>
+<div id="cover"></div>
 <div id="fade"><b></b></div>
 
 <div id="hud" hidden>
@@ -54,12 +55,13 @@
     <h1 data-i="title"></h1>
     <p class="lead" data-i="lead"></p>
     <div class="pick"><div><span data-i="sub"></span><div class="seg" id="s0Sub"></div></div><div><span data-i="voice"></span><div class="seg" id="s0Voice"></div></div></div>
+    <p id="net" hidden></p>
     <button id="go" disabled><i></i><span></span></button>
     <p class="fine" data-i="fine"></p>
     <p class="fine cred"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.data.go.kr/data/15115294/fileData.do" target="_blank" rel="noopener">국가유산청 실측모델 (공공누리 제1유형)</a></p>
   </div>
 </main>
 <div id="zone" hidden></div><div id="stick" hidden><i></i></div><div id="pads" hidden><button id="pFast" data-i="fast"></button><button id="pJump" data-i="jump"></button></div>
-<script type="module" src="js/main.js?v=85c3cd51"></script>
+<script type="module" src="js/main.js?v=a52d2845"></script>
 </body>
 </html>

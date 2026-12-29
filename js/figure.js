@@ -1,7 +1,7 @@
 // 사람 모양: 여섯 가지 옷차림을 코드로 빚고, 관절은 셰이더에서 움직인다
 // 내부 좌표: x=앞, y=왼쪽, z=위 (키 약 1.7m)
 import * as THREE from 'three';
-import { U, LM } from './world.js?v=85c3cd51';
+import { U, LM } from './world.js?v=a52d2845';
 
 // 정점 정보 aM = (부위, 물들이기, 표시 조건)
 const B = { hip: 0, tor: 1, head: 2, ul: 3, fl: 4, ur: 5, fr: 6, tl: 7, sl: 8, tr: 9, sr: 10, skirt: 11, prop: 12, flag: 13 };
