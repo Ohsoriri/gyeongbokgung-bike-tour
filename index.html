@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="경복궁 자전거 투어"><meta property="og:description" content="자전거를 타고 1890년대와 오늘의 경복궁을 돌아보는 3D 투어. 설치 없이 휴대폰과 컴퓨터에서 바로 열립니다."><meta property="og:image" content="https://ohsoriri.github.io/gyeongbokgung-bike-tour/preview.jpg"><meta property="og:url" content="https://ohsoriri.github.io/gyeongbokgung-bike-tour/"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12241f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=00615421">
+<link rel="stylesheet" href="style.css?v=8aa2d20f">
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -21,6 +21,7 @@
     <button id="bEra" data-t="era"><span></span><kbd>E</kbd></button>
     <button id="bNight"><span></span><kbd>N</kbd></button>
     <button id="bView"><span></span><kbd>V</kbd></button>
+    <button id="bFly"><span></span><kbd>F</kbd></button>
     <button id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.61 4.26L9.94 1.30L14.06 1.30L14.39 4.26L15.78 4.84L18.11 2.98L21.02 5.89L19.16 8.22L19.74 9.61L22.70 9.94L22.70 14.06L19.74 14.39L19.16 15.78L21.02 18.11L18.11 21.02L15.78 19.16L14.39 19.74L14.06 22.70L9.94 22.70L9.61 19.74L8.22 19.16L5.89 21.02L2.98 18.11L4.84 15.78L4.26 14.39L1.30 14.06L1.30 9.94L4.26 9.61L4.84 8.22L2.98 5.89L5.89 2.98L8.22 4.84Z M12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></svg></button>
   </div>
   <button id="mini" aria-label="지도 열기"><canvas width="360" height="360"></canvas><em></em></button>
@@ -47,7 +48,7 @@
   <p id="ver"></p>
 </aside>
 
-<section id="map" hidden><header><h2 data-i="map"></h2><button id="bMapX" data-i="close"></button></header><div class="body"><div class="cv"><canvas></canvas></div><ol></ol></div></section>
+<section id="map" hidden><header><h2 data-i="map"></h2><button id="bMapX" data-i="close"></button></header><p id="mTip"><span></span><small></small></p><div class="body"><div class="cv"><canvas></canvas></div><ol></ol></div></section>
 
 <main id="start">
   <div class="card">
@@ -62,6 +63,6 @@
   </div>
 </main>
 <div id="zone" hidden></div><div id="stick" hidden><i></i></div><div id="pads" hidden><button id="pFast" data-i="fast"></button><button id="pJump" data-i="jump"></button></div>
-<script type="module" src="js/main.js?v=00615421"></script>
+<script type="module" src="js/main.js?v=8aa2d20f"></script>
 </body>
 </html>

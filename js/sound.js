@@ -17,7 +17,7 @@ export class Sound {
   land(v) { const t = this.c.currentTime, g = Math.min(1, v / 7); this.tone(105, t, .14, .32 * g, 'triangle', 52); this.noiseHit(t, .12, 900, .5 * g); this.tone(2600, t + .02, .03, .02 * g, 'square'); }
   thud() { const n = this.c.currentTime; if (n - (this.lt || 0) < .5) return; this.lt = n; this.tone(120, n, .16, .35, 'triangle', 55); }
   update(r, inp, w, talk) {
-    const c = this.c; if (!c) return; const t = c.currentTime, v = Math.abs(r.v), S = (p, x) => p.setTargetAtTime(x, t, .25), duck = talk ? .45 : 1; S(this.wind.k.gain, (.0225 + v * .005) * duck); S(this.wind.x.frequency, 300 + v * 75); S(this.ride.k.gain, Math.min(.07, v * .008)); S(this.city.k.gain, this.e === 'modern' ? .35 * duck : 0);
+    const c = this.c; if (!c) return; const t = c.currentTime, v = Math.abs(r.v), S = (p, x) => p.setTargetAtTime(x, t, .25), duck = talk ? .45 : 1; S(this.wind.k.gain, (.0225 + v * .005) * duck); S(this.wind.x.frequency, 300 + v * 75); S(this.ride.k.gain, Math.min(.07, v * .008)); S(this.city.k.gain, this.e === 'modern' ? .045 * duck : 0);
     if (v > .5 && !(inp.go > 0)) { this.tk += v * .016; if (this.tk > .28) { this.tk = 0; this.tone(3600, t, .012, .035, 'square'); } }
     if (t > this.next) { if (w.day > .35) { const b = 2300 + Math.random() * 2200, k = 2 + Math.random() * 4 | 0; for (let i = 0; i < k; i++) this.tone(b * (.95 + Math.random() * .15), t + i * .13, .09, .022 * duck, 'sine', b * (.75 + Math.random() * .6)); this.next = t + .8 + Math.random() * 4.5; } else { for (let i = 0; i < 5; i++) this.tone(4350, t + i * .045, .03, .011 * duck, 'triangle'); this.next = t + .35 + Math.random() * .75; } }
   }
