@@ -3,11 +3,11 @@ import { EffectComposer } from '../three/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../three/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../three/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../three/jsm/postprocessing/OutputPass.js';
-import { World, U, V3 } from './world.js?v=8601122d';
-import { Rider } from './rider.js?v=8601122d';
-import { Tour } from './tour.js?v=8601122d';
-import { Sound } from './sound.js?v=8601122d'; import { Music } from './music.js?v=8601122d';
-import { People, EVENTS, isOn } from './people.js?v=8601122d';
+import { World, U, V3 } from './world.js?v=85c3cd51';
+import { Rider } from './rider.js?v=85c3cd51';
+import { Tour } from './tour.js?v=85c3cd51';
+import { Sound } from './sound.js?v=85c3cd51'; import { Music } from './music.js?v=85c3cd51';
+import { People, EVENTS, isOn } from './people.js?v=85c3cd51';
 const $ = s => document.querySelector(s), isTouch = matchMedia('(pointer:coarse)').matches; let touch = isTouch; if (touch) document.body.classList.add('touch');
 
 // ---------------------------------------------------------------- 말

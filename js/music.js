@@ -1,6 +1,6 @@
 // 배경 음악: 시대(한양·현대)와 낮밤에 맞는 곡을 틀고, 장면이 바뀌거나 곡이 끝날 때 두 곡을 겹쳐 부드럽게 넘긴다.
 // 곡 목록 data/music/list.json은 제작/웹_음악.py가 만든다. 비어 있으면 음악 없이 돌아간다.
-const FADE = 4, VOL = .45, TALK = .35, NONE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+const FADE = 4, VOL = .45, TALK = .75, NONE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
 export class Music {
   constructor(list) { this.L = list || {}; this.has = !!Object.keys(this.L).length; this.night = false; this.hold = 0; this.rest = 0; }
   // 누르는 순간에 불러야 휴대폰이 재생을 허락한다. 한 번에 두 곡까지만 쓰므로 재생기도 둘이다
