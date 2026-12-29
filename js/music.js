@@ -24,11 +24,11 @@ export class Music {
     const p = t0 ? this.from(f) : 0, wait = s.off > 0 && s.g.gain.value > .02; if (wait) this.ramp(s, 0, .15); this.go = { s, old, how, t: 0, f }; wait ? setTimeout(() => this.go?.s === s && this.load(s, f, p), 170) : this.load(s, f, p);
   }
   sleep(h) { if (!this.c) return; this.hid = h; for (const s of this.S) if (h) { s.was = !s.a.paused && !s.a.ended; s.a.pause(); } else if (s.was && this.on) this.play(s); }
-  update(dt, era, day, talk, on, turn) {
+  update(dt, era, day, talk, on, turn, show = 0) {
     if (!this.c || this.hid) return; const S = this.S, n = this.c.currentTime; for (const s of S) if (s.off && (s.off -= dt) <= 0) { s.off = 0; s.a.pause(); s.g.gain.cancelScheduledValues(0); s.g.gain.value = 0; }
     if (turn) this.night = turn.night ?? this.night; else if (day < .3) this.night = true; else if (day > .45) this.night = false;
     if (on !== this.on) { this.on = on; if (!on) { this.bus.gain.setTargetAtTime(0, n, .25); this.mute = 1.2; } else { this.mute = 0; for (const s of S) if (s === S[this.k] ? s.f : s.off) this.play(s); } } if (!on) { if (this.mute && (this.mute -= dt) <= 0) { this.mute = 0; for (const s of S) s.a.pause(); } return; }
-    this.bus.gain.setTargetAtTime(talk ? VOL * TALK : VOL, n, talk ? .35 : .9);
+    this.bus.gain.setTargetAtTime((talk ? VOL * TALK : VOL) * (1 - show) ** 1.6, n, show ? .25 : talk ? .35 : .9); // 밤 공연에 다가가면 비켜 준다
     const at = q => this.L[`${era}_${q ? 'night' : 'day'}`] || {}, { f, x = MIX } = at(this.night), g = this.go;
     if (g) { g.t += dt; const { s, old, how } = g, back = how === 'back';
       if ((s.ok || back) && (back || how !== 'turn' || (turn ? turn.k >= LATE : g.t >= OUT * .8))) { this.go = null; if (how === 'turn' || back) this.ramp(s, 1, back ? OUT : SWELL, .1, true); else if (how === 'loop') this.ramp(s, 1, .8); else { this.ramp(s, 1, how === 'mix' ? MIX : 2.5); if (how === 'mix') { this.ramp(old, 0, MIX); old.off = MIX + .3; } } }

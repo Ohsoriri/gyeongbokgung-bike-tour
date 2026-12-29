@@ -1,6 +1,7 @@
 // 궁궐 사람들: 시대와 시간에 따라 나타나는 인물과 행사
 import * as THREE from 'three';
-import { Crowd, PROP } from './figure.js?v=8aa2d20f';
+import { Crowd, PROP } from './figure.js?v=f40bec96';
+import { NIGHT, PLACE } from './show.js?v=f40bec96';
 
 const PI = Math.PI, N = PI / 2, S = -PI / 2, E = 0, W = PI, TAU = PI * 2, C0 = -1; // 바라보는 방향, 궁궐 중심축
 const hex = h => new THREE.Color().setHex(h), pick = (r, A) => A[r() * A.length | 0], ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -26,6 +27,8 @@ export const EVENTS = [
   { id: 'e_street', era: 'past', h: [6, 19.5], go: 12, x: -6, y: -386, r: 13, a: N, ko: '육조거리 사람들', en: 'People of Six Ministries Street', tko: ['광화문 앞 육조거리에는 여러 관청이 늘어서 있었습니다.', '갓을 쓴 선비와 관원, 지게에 짐을 진 짐꾼이 오갑니다.'], ten: ['Government offices lined the street in front of Gwanghwamun.', 'Scholars in horsehair hats, officials and porters with A-frame carriers pass by.'] },
   { id: 'e_patrol', era: 'past', h: [19.5, 5], go: 22, lead: 'patrol', r: 11, ko: '순라군의 밤', en: 'The Night Watch', tko: ['순라군이 등불을 들고 밤길을 돌고 있습니다.', '조선 시대에는 밤 열 시 무렵 종을 스물여덟 번 치면 통행이 막히고, 새벽 네 시 무렵 서른세 번 치면 풀렸습니다.'], ten: ['The night watch makes its rounds by lantern light.', 'In Joseon times, a bell rang twenty-eight times around ten at night to begin the curfew, and thirty-three times around four in the morning to end it.'] },
   { id: 'e_star', era: 'modern', h: [18.4, 22.5], go: 20, lead: 'star', r: 13, ko: '청사초롱 야행', en: 'Lantern Walk by Night', tko: ['청사초롱을 든 사람들이 밤의 궁궐을 걷고 있습니다. 경복궁 별빛야행을 본뜬 장면입니다.', '실제 행사는 정해진 기간에 예약한 사람들이 해설과 함께 궁궐 북쪽을 둘러봅니다.'], ten: ['Visitors walk through the palace at night with red and blue lanterns, in a scene modelled on the Starlight Tour.', 'The real event runs in set seasons, with booked guests exploring the northern palace alongside a guide.'] },
+  { id: 'e_samul', stage: true, era: 'past', h: NIGHT, go: 21, x: PLACE.x, y: PLACE.y, r: 18, a: N, ko: '광화문 앞 사물놀이', en: 'Samulnori at Gwanghwamun', tko: ['꽹과리, 징, 장구, 북이 어우러지고, 소고잡이들이 상모의 긴 띠를 돌리며 둘레를 돕니다.', '이 시대에는 풍물이나 농악이라 불렀습니다. 네 악기를 가려 뽑은 사물놀이라는 이름은 1978년에 생겼습니다.', '궁궐 앞의 밤 공연은 상상하여 꾸민 장면입니다.'], ten: ['A small gong, a large gong, an hourglass drum and a barrel drum play together while dancers circle, spinning long ribbons from their hats.', 'In this era the music was called pungmul or nongak. The name samulnori, for the four instruments alone, dates from 1978.', 'A night performance in front of the palace is an imagined scene.'] },
+  { id: 'e_kpop', stage: true, era: 'modern', h: NIGHT, go: 21, x: PLACE.x, y: PLACE.y, r: 18, a: N, ko: '광화문 앞 K팝 무대', en: 'K-pop Stage at Gwanghwamun', tko: ['저고리 깃과 고름을 살린 무대 옷을 입은 댄서 일곱 명이 광화문 앞에서 춤을 춥니다.', '두 팔을 들어 내리는 동작은 궁궐 처마의 곡선을 본떴습니다. 이 투어를 위해 상상하여 꾸민 무대입니다.'], ten: ['Seven dancers perform in front of Gwanghwamun, in stage outfits that keep the collar and ribbon of the hanbok jacket.', 'The raised arms trace the curve of the palace eaves. This stage was imagined for the tour.'] },
 ];
 const within = (h, [a, b]) => a < b ? h >= a && h < b : h >= a || h < b;
 export const isOn = (e, w) => e.era === w.era && within(w.h, e.h) && !(e.id === 'e_guardM' && w.h > 11.7 && w.h < 13.7);
@@ -38,7 +41,7 @@ class Route {
 const ring = (cx, cy, w, h, r) => { const p = [], q = [[cx + w / 2 - r, cy + h / 2 - r, N], [cx + w / 2 - r, cy - h / 2 + r, 0], [cx - w / 2 + r, cy - h / 2 + r, S], [cx - w / 2 + r, cy + h / 2 - r, W]]; for (const [x, y, a] of q) for (let k = 0; k <= 8; k++) { const g = a - k / 8 * N; p.push(x + Math.cos(g) * r, y + Math.sin(g) * r); } const x0 = cx + 8; return [x0, cy + h / 2, ...p, x0, cy + h / 2]; };
 
 export class People {
-  constructor(world, dens) { this.w = world; this.dens = dens; this.G = []; this.far = 30; this.max = 175; this.R = seed(1395); this.crowd = new Crowd(world.root, world.q.shadow > 0); this.t = 0; this.lead = {}; this.o = {}; this.count = 0; }
+  constructor(world, dens, show) { this.show = show; this.w = world; this.dens = dens; this.G = []; this.far = 30; this.max = 175; this.R = seed(1395); this.crowd = new Crowd(world.root, world.q.shadow > 0); this.t = 0; this.lead = {}; this.o = {}; this.count = 0; }
   // 사람 하나
   man(g, k, o = {}) { const p = { k, x: 0, y: 0, z: 0, a: 0, c1: hex(WHITE), c2: hex(WHITE), prop: 0, v: 0, s: .95 + this.R() * .08, amp: 0, ph: this.R() * TAU, sit: 0, bend: 0, aL: 0, eL: 0, aR: 0, eR: 0, rL: 0, rR: 0, hy: 0, hp: 0, fade: 0, glow: 0, ox: 0, oy: 0, r: this.R() * 100, pose: 'idle', shy: 1, init: false, ...o }; if (typeof o.c1 === 'number') p.c1 = hex(o.c1); if (typeof o.c2 === 'number') p.c2 = hex(o.c2); if (typeof o.prop === 'string') p.prop = PROP[o.prop] ?? 0; POSE[p.pose](p); p.b = [p.aL, p.eL, p.aR, p.eR, p.rL, p.rR]; g.P.push(p); return p; }
   group(era, h, up, x = 0, y = 0, R = 60) { const g = { era, h, up, P: [], x, y, R, f: 0 }; this.G.push(g); return g; }
@@ -56,7 +59,7 @@ export class People {
 
   load(routes) {
     const rt = {}; for (const e of ['past', 'modern']) { rt[e] = {}; for (const [n, { loop, p }] of Object.entries(routes[e])) rt[e][n] = new Route(p, !!loop); } this.rt = rt; const R = this.R, D = this.dens, n = k => Math.max(1, Math.round(k * D));
-    this.guards(); this.ceremony(); this.court(); this.ladies(n); this.patrol(); this.townPast(n); this.visitors(n); this.star(n); this.townNow(n);
+    this.guards(); this.ceremony(); this.court(); this.ladies(n); this.patrol(); this.townPast(n); this.visitors(n); this.star(n); this.townNow(n); this.show?.cast(this);
     const cnt = {}; for (const g of this.G) for (const p of g.P) cnt[p.k] = (cnt[p.k] || 0) + 1; for (const [k, c] of Object.entries(cnt)) this.crowd.room(k, c); this.crowd.build(); this.total = Object.values(cnt).reduce((a, b) => a + b, 0);
   }
   // 1. 문을 지키는 수문군
@@ -130,7 +133,7 @@ export class People {
   event(x, y) { if (this.off) return null; for (const e of EVENTS) { if (!isOn(e, this.w)) continue; const q = this.where(e, x, y); if (q && Math.hypot(q.x - x, q.y - y) < e.r) return e; } return null; }
   where(e, x = 0, y = 0) { if (!e.lead) return e; let b = null, d = 1e9; for (const p of this.lead[e.lead]) { const l = Math.hypot(p.x - x, p.y - y); if (l < d) { d = l; b = p; } } return b; }
   // 움직이는 행사로 갈 때는 일행 앞쪽 길 위에 세운다
-  goTo(e) { if (!e.lead) return [e.x, e.y - (e.id.startsWith('e_guard') ? 5 : e.id === 'e_court' ? 34 : 0), e.a]; const p = this.lead[e.lead][0]; this.walker(p, this.t, 1); const r = p.rt; let s = p.s0 + this.t * p.v1, dir = 1; if (r.loop) s = ((s % r.L) + r.L) % r.L; else { s = ((s % (2 * r.L)) + 2 * r.L) % (2 * r.L); if (s > r.L) { s = 2 * r.L - s; dir = -1; } } let q = s + dir * 9; q = r.loop ? ((q % r.L) + r.L) % r.L : Math.min(r.L, Math.max(0, q)); if (Math.abs(q - s) < 4) q = s - dir * 12; const o = r.at(Math.min(r.L, Math.max(0, q)), {}); return [o.x - Math.sin(o.a) * 1.6, o.y + Math.cos(o.a) * 1.6, Math.atan2(p.y - o.y, p.x - o.x)]; }
+  goTo(e) { if (!e.lead) return [e.x, e.y - (e.id.startsWith('e_guard') ? 5 : e.id === 'e_court' ? 34 : e.stage ? 13.5 : 0), e.a]; const p = this.lead[e.lead][0]; this.walker(p, this.t, 1); const r = p.rt; let s = p.s0 + this.t * p.v1, dir = 1; if (r.loop) s = ((s % r.L) + r.L) % r.L; else { s = ((s % (2 * r.L)) + 2 * r.L) % (2 * r.L); if (s > r.L) { s = 2 * r.L - s; dir = -1; } } let q = s + dir * 9; q = r.loop ? ((q % r.L) + r.L) % r.L : Math.min(r.L, Math.max(0, q)); if (Math.abs(q - s) < 4) q = s - dir * 12; const o = r.at(Math.min(r.L, Math.max(0, q)), {}); return [o.x - Math.sin(o.a) * 1.6, o.y + Math.cos(o.a) * 1.6, Math.atan2(p.y - o.y, p.x - o.x)]; }
 
   update(dt, rider, cam) {
     this.t += dt; const t = this.t, w = this.w, K = this.crowd, cx = cam.x, cy = cam.y; K.begin(); this.count = 0; const v = rider ? Math.abs(rider.v) : 0, rc = rider ? Math.cos(rider.a) : 0, rs = rider ? Math.sin(rider.a) : 0;

@@ -21,7 +21,7 @@ export async function loadPack(name, onBytes) {
 // ---------------------------------------------------------------- 공통 유니폼
 export const U = {
   uTex: { value: null }, uNrm: { value: null }, uLm: { value: null }, uMod: { value: 0 }, uPast: { value: 0 }, uWin: { value: new THREE.Vector2(0, 0) },
-  uModC: { value: new THREE.Color(1.0, .66, .36) }, uPastC: { value: new THREE.Color(1.0, .52, .20) }, uEra: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uOn: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },
+  uModC: { value: new THREE.Color(1.0, .66, .36) }, uPastC: { value: new THREE.Color(1.0, .52, .20) }, uEra: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uOn: { value: 0 }, uStage: { value: new THREE.Color(1, 1, 1) }, uSun: { value: new THREE.Vector3(0, 1, 0) },
 };
 const NOISE = `
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
