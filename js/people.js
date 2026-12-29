@@ -1,7 +1,7 @@
 // 궁궐 사람들: 시대와 시간에 따라 나타나는 인물과 행사
 import * as THREE from 'three';
-import { Crowd, PROP } from './figure.js?v=f40bec96';
-import { NIGHT, PLACE } from './show.js?v=f40bec96';
+import { Crowd, PROP } from './figure.js?v=7cfcee5a';
+import { NIGHT, PLACE } from './show.js?v=7cfcee5a';
 
 const PI = Math.PI, N = PI / 2, S = -PI / 2, E = 0, W = PI, TAU = PI * 2, C0 = -1; // 바라보는 방향, 궁궐 중심축
 const hex = h => new THREE.Color().setHex(h), pick = (r, A) => A[r() * A.length | 0], ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));

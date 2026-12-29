@@ -1,6 +1,7 @@
 // 광화문 앞 밤 공연: 1890년대에는 사물놀이, 오늘의 서울에는 K팝 댄스. 장단·안무·무대 조명·공연 소리를 한 시계로 맞춘다
 import * as THREE from 'three';
-import { U, V3 } from './world.js?v=f40bec96';
+import { U, V3 } from './world.js?v=7cfcee5a';
+import { BPM, T0, LEN, SEQ, PLAN, WAVE } from './song.js?v=7cfcee5a';
 export const PLACE = { x: -5.8, y: -334 }, NIGHT = [19, 4];
 const TAU = Math.PI * 2, S = -Math.PI / 2, clamp = THREE.MathUtils.clamp, ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const SR = 44100;
@@ -16,8 +17,8 @@ const hits = { kk: [], jing: [], jl: [], jr: [], buk: [] };   // [시각, 세기
 // 치는 순간 0, 다음 박을 기다리며 들어 올린다
 function lift(k, t) { const H = hits[k]; let a = 0, b = H.length; while (a < b) { const m = a + b >> 1; H[m][0] <= t ? a = m + 1 : b = m; } const p = H[(a || H.length) - 1][0] - (a ? 0 : SAMUL), q = H[a % H.length], n = q[0] + (a === H.length ? SAMUL : 0), g = n - p, u = (t - p) / g; return Math.sin(Math.PI * Math.min(1, u) ** 1.15) * Math.min(1, g / .42) * (.55 + .45 * q[1]); }
 
-// ---------------------------------------------------------------- K팝 안무: 120 BPM, 64박. 자세 이름표를 박마다 놓고 사이를 빠르게 잇는다
-export const BPM = 120, KPOP = 64 * 60 / BPM;
+// ---------------------------------------------------------------- K팝 안무: 노래의 박마다 자세를 놓고(song.js의 SEQ) 사이를 빠르게 잇는다
+const beat = t => clamp((t - T0) * BPM / 60, 0, SEQ.length - .001), NONE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
 const Z = { L: [.06, .3, .08], R: [.06, .3, .08], hl: 0, kl: 0, hr: 0, kr: 0, sl: .07, sr: .07, ln: 0, tw: 0, hy: 0, hp: 0, bd: 0, up: 0 }, po = o => ({ ...Z, ...o }), mir = p => ({ ...p, L: p.R, R: p.L, hl: p.hr, kl: p.kr, hr: p.hl, kr: p.kl, sl: p.sr, sr: p.sl, ln: -p.ln, tw: -p.tw, hy: -p.hy });
 const M = {
   n: po({}), g: po({ L: [.75, 1.35, .10], R: [-.35, .7, .12], sl: .20, sr: .10, hl: .22, kl: .42, ln: .10, tw: .28 }),          // 어깨로 타는 리듬
@@ -30,23 +31,22 @@ const M = {
   s: po({ L: [.80, 1.10, .30], R: [.80, 1.10, .30], sl: .34, sr: .34, hl: .70, kl: 1.10, hr: .70, kr: 1.10, bd: .30, hp: -.20 }),    // 낮게 앉기
   j: po({ L: [2.70, .05, .55], R: [2.70, .05, .55], hl: .35, kl: .95, hr: .15, kr: .75, up: .30, hp: -.25 }),                       // 뛰어오르기
   w: po({ L: [.10, .15, 1.45], R: [.10, 1.30, 1.10], sl: .16, sr: .16, ln: -.14, hy: .45 }),                                       // 옆으로 물결
+  r: po({ L: [.95, 1.55, .08], R: [-.55, 1.45, .10], hl: .05, kl: .15, hr: 1.10, kr: 1.45, bd: .14, hp: -.05, tw: .16 }),                       // 제자리 달리기
+  b: po({ L: [1.25, .40, -.06], R: [1.25, .40, -.06], sl: .05, sr: .05, hl: 1.00, kl: 1.30, hr: .22, kr: .45, bd: .22, hp: -.12 }),       // 자전거 손잡이 잡고 페달 밟기
   t: po({ L: [.55, 1.75, -.30], R: [.55, 1.75, -.30], sl: .04, sr: .04 }),                                                       // 돌기
 };
 for (const k of Object.keys(M)) M[k.toUpperCase()] = mir(M[k]);
-const SEQ = ('g G g G g G p c ' + 'g G g G G g P C ' + 'w W w W p c P C ' + 'k K k K s s j n ' + 'e o e o h o p p ' + 'e o e o h s j P ' + 'k K e o t t e h ' + 'w W e o s j p p').split(' ');
-const SPIN = new Set([52, 53]), WAVE = [16, 24];  // 도는 박, 물결처럼 한 사람씩 늦게 움직이는 구간
 const FORM = [ // [옆, 앞]
   [[0, 1.6], [-1.7, .7], [1.7, .7], [-3.4, -.2], [3.4, -.2], [-1.1, -1.5], [1.1, -1.5]], [[0, .2], [-1.6, .2], [1.6, .2], [-3.2, .2], [3.2, .2], [-4.8, .2], [4.8, .2]],
   [[0, 2.0], [-1.5, 1.0], [1.5, 1.0], [-3.0, 0], [3.0, 0], [-4.5, -1.0], [4.5, -1.0]], [[0, -1.6], [-1.4, 1.4], [1.4, 1.4], [-2.8, -.1], [2.8, -.1], [-4.3, 1.4], [4.3, 1.4]] ];
-const PLAN = [0, 0, 1, 1, 2, 2, 3, 0];
-function pose(b, i) { const n = SEQ.length, inW = b >= WAVE[0] && b < WAVE[1]; if (inW) b = Math.max(WAVE[0], b - i * .11); const k = Math.floor(b), f = b - k, A = M[SEQ[(k + n - 1) % n]], B = M[SEQ[k % n]], u = 1 - (1 - Math.min(1, f / (B === M.j ? .55 : .46))) ** 3, r = {}; for (const q in Z) r[q] = q === 'L' || q === 'R' ? A[q].map((v, m) => mix(v, B[q][m], u)) : mix(A[q], B[q], u); r.air = B === M.j ? Math.sin(Math.PI * Math.min(1, f / .8)) * .34 : 0; r.f = f; return r; }
+function pose(b, i) { const w = WAVE.find(w => b >= w[0] && b < w[1]); if (w) b = Math.max(w[0], b - i * .11); const k = Math.floor(b), f = b - k, A = M[SEQ[Math.max(0, k - 1)]], B = M[SEQ[k]], up = B === M.j || B === M.J ? .34 : (B === M.r || B === M.R) ? .07 : 0, u = 1 - (1 - Math.min(1, f / (up > .1 ? .55 : .46))) ** 3, r = {}; for (const q in Z) r[q] = q === 'L' || q === 'R' ? A[q].map((v, m) => mix(v, B[q][m], u)) : mix(A[q], B[q], u); r.air = Math.sin(Math.PI * Math.min(1, f / .8)) * up; const t = SEQ[k] === 't' ? (SEQ[k - 1] === 't' ? 1 + f : f) / 2 : 0; r.spin = ss(0, 1, t) * TAU; return r; }
 const foot = (h, k, s) => (.43 * Math.cos(h) + .49 * Math.cos(h - k)) * Math.cos(s);
 
 export class Show {
-  constructor(world) { this.w = world; this.lv = 0; this.s = 0; this.buf = {}; this.t = 0; this.g = new THREE.Group(); world.root.add(this.g); this.set = {}; }
+  constructor(world) { this.w = world; this.lv = 0; this.s = 0; this.t = 0; this.z = 0; this.kt = 0; this.ev = null; this.done = false; this.g = new THREE.Group(); world.root.add(this.g); this.set = {}; }
   get id() { const h = this.w.h; return h >= NIGHT[0] || h < NIGHT[1] ? this.w.era === 'past' ? 'samul' : 'kpop' : null; }
-  len(id) { return id === 'samul' ? SAMUL : KPOP; }
-  time(id) { const L = this.len(id), t = this.c && this.c.state === 'running' ? this.c.currentTime : this.t; return ((t % L) + L) % L; }
+  // 공연 시각(초). 사물놀이는 소리 시계, K팝은 노래의 재생 위치를 따른다
+  time(id) { if (id === 'kpop') return this.kt; const t = (this.c && this.c.state === 'running' ? this.c.currentTime : this.t) - this.z; return ((t % SAMUL) + SAMUL) % SAMUL; }
 
   // ---- 사람들
   cast(P) {
@@ -66,13 +66,13 @@ export class Show {
     const folk = () => { const q = R(); return q < .38 ? ['scholar', { c1: [0xe9e5da, 0xcfdcdc, 0xb9cbd6, 0xdcd3bd][R() * 4 | 0], c2: 0x2f4d6c, pose: 'idle' }] : q < .72 ? ['folk', { c1: [0xe9e5da, 0xd8cfb8, 0xc9bfa6][R() * 3 | 0], v: R() < .6 ? 1 : 2, pose: 'idle' }] : ['woman', { c1: [0xe9e5da, 0xe8dcc0, 0xa9cfc4, 0xe3c4b8][R() * 4 | 0], c2: [0x44557e, 0x8e8a7e, 0x6d4a52][R() * 3 | 0], v: 1, pose: R() < .5 ? 'fold' : 'idle' }]; };
     ring('past', Math.round(30 * D), folk, (g, t) => { const s = this.time('samul'), b = s > L1 ? (s - L1) / (T2 * 4) : s / (T1 * 3); for (const p of g.P) { const q = Math.sin(Math.PI * b + p.r * .15), w = p.r % 3 < 1; p.ln = q * .05; p.hy = q * .10; if (w) { p.aL = .55 + q * .35; p.aR = .55 - q * .35; p.eL = p.eR = .75; p.rL = p.rR = 1.0; } } });   // 셋 중 하나는 어깨춤
     // K팝 댄서 일곱
-    const k = P.group('modern', H, (g, t, dt) => { const s = this.time('kpop'), b = s / KPOP * 64, ph = Math.floor(b / 8), A = FORM[PLAN[(ph + 7) % 8]], B = FORM[PLAN[ph]], u = ss(0, 3.2, b - ph * 8), mv = A !== B && u > 0 && u < 1;
-      for (const p of g.P) { const q = pose(b, p.i), x = mix(A[p.i][0], B[p.i][0], u), y = mix(A[p.i][1], B[p.i][1], u), bo = .10 * (1 - Math.abs(Math.sin(Math.PI * b))); p.x = X + x; p.y = Y - y; p.z = this.w.ht(p.x + p.ox, p.y + p.oy) ?? p.z; p.init = true; const kb = Math.floor(b); p.a = S + (SPIN.has(kb) ? ss(0, 1, (b - 52) / 2) * TAU : 0);
+    const k = P.group('modern', H, (g, t, dt) => { const b = beat(this.time('kpop')), ph = Math.floor(b / 8), A = FORM[PLAN[Math.max(0, ph - 1)]], B = FORM[PLAN[ph]], u = ss(0, 3.2, b - ph * 8), mv = A !== B && u > 0 && u < 1;
+      for (const p of g.P) { const q = pose(b, p.i), x = mix(A[p.i][0], B[p.i][0], u), y = mix(A[p.i][1], B[p.i][1], u), bo = .10 * (1 - Math.abs(Math.sin(Math.PI * b))); p.x = X + x; p.y = Y - y; p.z = this.w.ht(p.x + p.ox, p.y + p.oy) ?? p.z; p.init = true; p.a = S + q.spin;
         [p.aL, p.eL, p.rL] = q.L; [p.aR, p.eR, p.rR] = q.R; p.hl = q.hl + bo; p.kl = q.kl + bo * 2; p.hr = q.hr + bo; p.kr = q.kr + bo * 2; p.sl = q.sl; p.sr = q.sr; p.ln = q.ln; p.tw = q.tw; p.hy = q.hy; p.hp = q.hp; p.bend = q.bd;
         if (mv && Math.hypot(A[p.i][0] - B[p.i][0], A[p.i][1] - B[p.i][1]) > .3) { const w = Math.sin(Math.PI * b), e = Math.sin(Math.PI * u) * .55; p.hl += w * e; p.hr -= w * e; p.kl += Math.max(0, -w) * e * 1.4; p.kr += Math.max(0, w) * e * 1.4; }
         p.dz = Math.max(foot(p.hl, p.kl, p.sl), foot(p.hr, p.kr, p.sr)) - .92 + q.air; } }, X, Y, 14);
     [[0xd8304f, 2], [0xf1ece0, 1], [0xf1ece0, 4], [0xd8304f, 3], [0xd8304f, 1], [0xf1ece0, 2], [0xf1ece0, 3]].forEach(([c1, v], i) => P.man(k, 'idol', { i, c1, c2: i % 2 ? 0x1b1c22 : 0x23252d, v, glow: 1.9, shy: .35, s: .98 + (i % 3) * .02 }));
-    ring('modern', Math.round(34 * D), () => { const [q, o] = P.dress(), r = R(), z = r < .55 ? { prop: 'cheer', pose: 'wave' } : r < .8 ? { prop: 'phone', pose: 'phone' } : { pose: 'idle' }; return [q, { ...o, ...z }]; }, (g, t) => { const b = this.time('kpop') / KPOP * 64; for (const p of g.P) { const q = Math.sin(Math.PI * b / 2 + p.r * .06), j = Math.abs(Math.sin(Math.PI * b / 1 + p.r * .1)); if (p.pose === 'wave') { p.aR = 2.45 + j * .15; p.eR = .45; p.rR = .18 + q * .32; } p.ln = q * .06; p.hl = p.hr = .06 * j; p.kl = p.kr = .12 * j; p.dz = foot(.06 * j, .12 * j, 0) - .92; } });
+    ring('modern', Math.round(34 * D), () => { const [q, o] = P.dress(), r = R(), z = r < .55 ? { prop: 'cheer', pose: 'wave' } : r < .8 ? { prop: 'phone', pose: 'phone' } : { pose: 'idle' }; return [q, { ...o, ...z }]; }, (g, t) => { const b = beat(this.time('kpop')); for (const p of g.P) { const q = Math.sin(Math.PI * b / 2 + p.r * .06), j = Math.abs(Math.sin(Math.PI * b / 1 + p.r * .1)); if (p.pose === 'wave') { p.aR = 2.45 + j * .15; p.eR = .45; p.rR = .18 + q * .32; } p.ln = q * .06; p.hl = p.hr = .06 * j; p.kl = p.kr = .12 * j; p.dz = foot(.06 * j, .12 * j, 0) - .92; } });
   }
 
   // ---- 무대
@@ -93,7 +93,11 @@ export class Show {
   }
 
   // ---- 소리
-  start(c) { this.c = c; this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(c.destination); }
+  // 누르는 순간에 불러야 휴대폰이 노래 재생을 허락한다. song: 노래 파일 주소(없으면 소리 없이 춤만 춘다)
+  start(c, song) { this.c = c; this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(c.destination); this.song = song; if (!song) return; const a = this.a = new Audio(); a.preload = 'auto'; this.kg = c.createGain(); c.createMediaElementSource(a).connect(this.kg).connect(this.bus); a.src = NONE; a.play().catch(() => { }); }
+  sleep(h) { const a = this.a; if (!a) return; if (h) { this.was = this.src?.id === 'kpop' && !a.paused; a.pause(); } else if (this.was) a.play().catch(() => { }); }
+  // 이벤트: 공연을 처음부터 시작하고, 끝날 때까지 멀리서도 소리가 들리게 한다
+  event(id) { this.ev = id; this.done = false; this.wait = 0; if (!id) return; if (this.src) this.cut(.25); this.kt = 0; this.t = 0; this.z = this.c ? this.c.currentTime + .05 : 0; }
   // 사물 소리를 계산으로 만들어 장단대로 한 바퀴를 녹음해 둔다
   samul() {
     const L = Math.round(SAMUL * SR), o = new Float32Array(L), P = (sec, f) => { const a = new Float32Array(sec * SR | 0); for (let i = 0; i < a.length; i++) a[i] = f(i / SR); return a; }, si = (f, t) => Math.sin(TAU * f * t), no = () => Math.random() * 2 - 1; let q = 0; const lp = (v, k) => q += (v - q) * k;
@@ -104,27 +108,30 @@ export class Show {
     for (const [t, v] of hits.kk) put(v < .5 ? kd : kk, t, v * .52); for (const [t, v] of hits.jing) put(jing, t, v * .26); for (const [t, v] of hits.jl) put(kung, t, v * .40); for (const [t, v] of hits.jr) put(deok, t, v * .85); for (const [t, v] of hits.buk) put(buk, t, v * .36);
     for (let i = 0; i < L; i++) o[i] = Math.tanh(o[i] * 1.15); const b = this.c.createBuffer(1, L, SR); b.copyToChannel(o, 0); return b;
   }
-  // K팝 임시 반주(곡을 받으면 그 곡으로 바꾼다): 네 마디 화음을 네 번, 뒤쪽 절반이 후렴
-  async kpop() {
-    const B = 60 / BPM, T = KPOP, X = new OfflineAudioContext(1, Math.round((T + 2) * SR), SR), m = X.createGain(), sc = X.createGain(); m.connect(X.destination); sc.connect(m); const hz = n => 440 * 2 ** ((n - 69) / 12), nb = X.createBuffer(1, SR, SR), nd = nb.getChannelData(0); for (let i = 0; i < SR; i++) nd[i] = Math.random() * 2 - 1;
-    const env = (t, a, g, d, out = m) => { const k = X.createGain(); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(g, t + a); k.gain.exponentialRampToValueAtTime(.0008, t + d); k.connect(out); return k; }, osc = (type, f, t, d, k, det = 0) => { const o = X.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(k); o.start(t); o.stop(t + d + .02); return o; }, noise = (t, d, f, g, type = 'highpass') => { const s = X.createBufferSource(), x = X.createBiquadFilter(); s.buffer = nb; x.type = type; x.frequency.value = f; s.connect(x).connect(env(t, .001, g, d)); s.start(t, (t * .37) % .5, d + .02); };
-    const C = [[47, 59, 62, 66], [43, 59, 62, 67], [50, 57, 62, 66], [45, 57, 61, 64]], HOOK = [[0, 74], [1, 78], [1.5, 76], [2.5, 74], [3, 71], [4, 74], [5, 76], [5.5, 78], [6.5, 81], [8, 81], [9, 78], [9.5, 76], [10.5, 78], [11, 74], [12, 73], [13, 76], [13.5, 78], [14.5, 76]];
-    for (let b = 0; b < 64; b++) { const t = b * B, ch = b >= 32, brk = b >= 28 && b < 32; if (!brk) { const o = osc('sine', 130, t, .3, env(t, .002, .48, .30)); o.frequency.exponentialRampToValueAtTime(46, t + .10); sc.gain.setValueAtTime(.35, t); sc.gain.linearRampToValueAtTime(1, t + B * .7); } if (b % 2 && b >= 8) { noise(t, .16, 1500, .62, 'bandpass'); noise(t, .10, 5000, .20); } for (let h = 0; h < 4; h++) if (h % 2 || ch) noise(t + h * B / 4, .045, 8200, h === 2 ? .12 : .06); if (brk) for (let h = 0; h < 4; h++) noise(t + h * B / 4, .09, 1700, .06 + (b - 28 + h / 4) * .05, 'bandpass'); }
-    for (let k = 0; k < 16; k++) { const t = k * 4 * B, c = C[k % 4], ch = k >= 8, f = X.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(ch ? 3000 : 1300 + k * 160, t); f.connect(sc); for (const n of c.slice(1)) for (const d of [-9, 8]) osc('sawtooth', hz(n), t, 4 * B, env(t, .03, ch ? .085 : .085, 4 * B, f), d); for (const s of [0, .75, 1.5, 2, 2.75, 3.5]) { const x = X.createBiquadFilter(); x.type = 'lowpass'; x.frequency.value = 900; x.connect(sc); osc('sawtooth', hz(c[0] - (c[0] > 48 ? 12 : 0)), t + s * B, .3, env(t + s * B, .006, .17, .30, x)); } if (!ch && k >= 2) for (let s = 0; s < 8; s++) osc('triangle', hz(c[1 + (s * 2) % 3] + 12), t + s * B / 2, .2, env(t + s * B / 2, .003, .17, .22)); }
-    for (const r of [32, 48]) for (const [s, n] of HOOK) { const t = (r + s) * B; osc('square', hz(n), t, .34, env(t, .004, .10, .36)); osc('triangle', hz(n + 12), t, .5, env(t, .003, .15, .55)); osc('triangle', hz(n), t + .75 * B, .3, env(t + .75 * B, .004, .022, .35)); }
-    const r = (await X.startRendering()).getChannelData(0), L = Math.round(T * SR), o = new Float32Array(L); for (let i = 0; i < r.length; i++) o[i % L] += r[i]; for (let i = 0; i < L; i++) o[i] = Math.tanh(o[i] * .9); const b = this.c.createBuffer(1, L, SR); b.copyToChannel(o, 0); return b;
+  cut(n = 1.4) { const { id, n: b, g } = this.src, t = this.c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + n); if (id === 'samul') b.stop(t + n + .1); else this.off = n + .1; this.src = null; this.lv = 0; }
+  // 공연 소리를 바꾼다. 사물 소리는 시계와 같은 자리부터 되풀이하고, 노래는 처음부터 튼다
+  sound(id) {
+    if (this.src?.id === id) return; if (this.src) this.cut(); if (!id) return;
+    if (id === 'kpop') { const a = this.a; if (!a) return; if (!a.src.endsWith(this.song.split('/').pop())) a.src = this.song; this.off = 0; const t = this.c.currentTime; this.kg.gain.cancelScheduledValues(t); this.kg.gain.setValueAtTime(LOUD.kpop, t); this.kt = 0; try { a.currentTime = 0; } catch { } a.loop = !this.ev; a.play().catch(() => { }); this.src = { id, g: this.kg }; return; }
+    if (this.buf === undefined) this.buf = this.samul(); const n = this.c.createBufferSource(), t = Math.max(this.c.currentTime + .05, this.z), g = this.c.createGain(); n.buffer = this.buf; n.loop = true; g.gain.value = LOUD.samul; n.connect(g).connect(this.bus); n.start(t, (((t - this.z) % SAMUL) + SAMUL) % SAMUL); this.src = { id, n, g };
   }
-  sound(id) { // 필요할 때 한 번 만들고, 시계와 같은 자리부터 되풀이해 튼다
-    if (this.src?.id === id) return; if (this.src) { const { n, g } = this.src, t = this.c.currentTime; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.4); n.stop(t + 1.5); this.src = null; this.lv = 0; } if (!id) return; const b = this.make(id); if (!b) return;
-    const n = this.c.createBufferSource(), t = this.c.currentTime + .05, L = this.len(id); n.buffer = b; n.loop = true; const g = this.c.createGain(); g.gain.value = LOUD[id]; n.connect(g).connect(this.bus); n.start(t, t % L); this.src = { id, n, g };
-  }
-  make(id) { if (this.buf[id] === undefined) { this.buf[id] = null; Promise.resolve(id === 'samul' ? this.samul() : this.kpop()).then(b => { this.buf[id] = b; }, e => console.warn('공연 소리', e)); } return this.buf[id]; }
   // s: 배경 음악을 얼마나 비켜 줄지(0~1). 가까울수록 공연이 커지고 배경 음악은 작아진다
   update(dt, me, on, talk, people) {
-    this.t += dt; const id = people ? this.id : null, d = Math.hypot(me.x - PLACE.x, me.y - PLACE.y, Math.max(0, me.z - 5)), k = ss(95, 15, d); this.now = id; for (const q in this.set) this.set[q].visible = q === id && d < 420; const s = id && on ? k : 0; if (this.c) { if (id && on && d < 200) { this.make(id); if (this.buf[id]) this.make(id === 'samul' ? 'kpop' : 'samul'); } const near = s > .002 ? id : null; if (near || this.lv < .004) this.sound(near); if (this.src && this.src.id !== near && near) this.sound(near); const to = this.src && this.src.id === near ? s : 0; this.lv += clamp(to - this.lv, -dt * .7, dt * .28); this.s = this.lv; /* 길게 커지고 조금 더 빨리 사라진다 */ this.bus.gain.setTargetAtTime(.45 * this.lv ** 1.6 * (talk ? .5 : 1), this.c.currentTime, .12); }
+    this.t += dt; const id = people ? this.id : null, ev = id && this.ev === id, d = Math.hypot(me.x - PLACE.x, me.y - PLACE.y, Math.max(0, me.z - 5)), k = !ev ? ss(95, 15, d) : id === 'kpop' ? (this.done ? 0 : 1) : me.flying ? Math.max(0, 1 - (me.t - me.cut) / 7) : 1 /* 풍물은 드론이 떠오르는 동안 한 번만 잦아들고, 무대 위를 다시 지나도 되살아나지 않는다 */; this.now = id; for (const q in this.set) this.set[q].visible = q === id && d < 420; const s = id && on ? k : 0;
+    if (this.c) {
+      if (this.off && (this.off -= dt) <= 0) { this.off = 0; if (this.src?.id !== 'kpop') this.a.pause(); }
+      if (id === 'samul' && on && d < 200 && this.buf === undefined) this.buf = this.samul();
+      const near = s > .002 ? id : null; if (near || this.lv < .004) this.sound(near); const to = this.src && this.src.id === near ? s : 0;
+      this.lv += clamp(to - this.lv, -dt * .7, dt * (ev ? 1.6 : .28)); this.s = this.lv; /* 길게 커지고 조금 더 빨리 사라진다. 이벤트는 노래 첫머리가 들리게 바로 커진다 */ this.bus.gain.setTargetAtTime(.45 * this.lv ** 1.6 * (talk ? .75 : 1), this.c.currentTime, .12);
+    }
+    if (id === 'kpop') { // 춤 시계를 귀에 들리는 노래 위치에 맞춘다. 블루투스 이어폰처럼 늦게 들리는 만큼 뺀다
+      const a = this.a, play = this.src?.id === 'kpop' && !a.paused && a.readyState > 2 && a.currentTime > 0, hold = this.src?.id === 'kpop' && !play && !a.ended && this.kt < .05 && (this.wait = (this.wait || 0) + dt) < 8;
+      if (play) { this.wait = 0; const g = Math.max(0, a.currentTime - Math.min(.4, this.c.outputLatency || 0)), e = g - this.kt; this.kt = Math.abs(e) > .2 ? g : this.kt + dt + e * Math.min(1, dt * 4); } else if (!hold) this.kt += dt;
+      if (this.kt >= LEN || (ev && a?.ended)) { if (ev) this.done = true; this.kt = 0; if (!ev && a?.ended) a.play().catch(() => { }); } if (this.done) this.kt = Math.min(this.kt, LEN);
+    }
     if (!id || d > 420) return; const t = this.time(id), T = U.uTime.value;
     if (id === 'samul') { this.fl.value = .86 + .09 * Math.sin(T * 9.1) + .07 * Math.sin(T * 14.7 + 1); }
-    else { const b = t / KPOP * 64, h = Math.floor(b / 8) * .137 + T * .012; this.bt.value = b; const hue = v => .50 + .45 * (.5 + .5 * Math.sin(v)); this.c1.value.setHSL(hue(h * 6 + 1.4), .85, .58); this.c2.value.setHSL(hue(h * 6 - 1.5), .85, .56); /* 청록에서 보라, 분홍까지만 */ U.uStage.value.copy(this.c1.value).lerp(this.c2.value, .5 + .5 * Math.sin(b * Math.PI / 4)).lerp(new THREE.Color(1, .92, .84), .62).multiplyScalar(1.15); this.beams.forEach((m, i) => { const q = (i - 3.5) / 3.5; m.rotation.set(-.10 - .16 * Math.sin(b * Math.PI / 8 + i * .8), q * .42 + .26 * Math.sin(b * Math.PI / 8 + (i % 2 ? 1.6 : 0)), 0); }); }
+    else { const b = beat(t), h = Math.floor(b / 8) * .137 + T * .012; this.bt.value = b; const hue = v => .50 + .45 * (.5 + .5 * Math.sin(v)); this.c1.value.setHSL(hue(h * 6 + 1.4), .85, .58); this.c2.value.setHSL(hue(h * 6 - 1.5), .85, .56); /* 청록에서 보라, 분홍까지만 */ U.uStage.value.copy(this.c1.value).lerp(this.c2.value, .5 + .5 * Math.sin(b * Math.PI / 4)).lerp(new THREE.Color(1, .92, .84), .62).multiplyScalar(1.15); this.beams.forEach((m, i) => { const q = (i - 3.5) / 3.5; m.rotation.set(-.10 - .16 * Math.sin(b * Math.PI / 8 + i * .8), q * .42 + .26 * Math.sin(b * Math.PI / 8 + (i % 2 ? 1.6 : 0)), 0); }); }
   }
 }
-const LOUD = { samul: .63, kpop: 1.17 }; // 배경 음악과 같은 크기로 들리게 재서 맞춘 값
+const LOUD = { samul: .63, kpop: 1 }; // 배경 음악과 같은 크기로 들리게 재서 맞춘 값(노래는 웹_음악.py가 파일에서 맞춘다)

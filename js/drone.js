@@ -1,6 +1,6 @@
 // 드론: 하늘을 날며 내려다보는 모드. 바로 위에서 본 높이 지도를 한 장 만들어 지붕·나무·산을 알아서 넘는다
 import * as THREE from 'three';
-import { V3 } from './world.js?v=f40bec96';
+import { V3 } from './world.js?v=7cfcee5a';
 const A = { x: -450, y: -600, w: 900, h: 1400, c: 1.5 }, NX = A.w / A.c, NY = Math.ceil(A.h / A.c), TOP = 700, LONG = 720, CEIL = 230, GAP = 2.4;
 const clamp = THREE.MathUtils.clamp, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export class Drone {
