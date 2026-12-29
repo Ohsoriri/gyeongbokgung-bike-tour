@@ -3,11 +3,11 @@ import { EffectComposer } from '../three/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../three/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../three/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../three/jsm/postprocessing/OutputPass.js';
-import { World, U, V3 } from './world.js?v=b32abbcf';
-import { Rider } from './rider.js?v=b32abbcf';
-import { Tour } from './tour.js?v=b32abbcf';
-import { Sound } from './sound.js?v=b32abbcf';
-import { People, EVENTS, isOn } from './people.js?v=b32abbcf';
+import { World, U, V3 } from './world.js?v=9d556f84';
+import { Rider } from './rider.js?v=9d556f84';
+import { Tour } from './tour.js?v=9d556f84';
+import { Sound } from './sound.js?v=9d556f84';
+import { People, EVENTS, isOn } from './people.js?v=9d556f84';
 const $ = s => document.querySelector(s), isTouch = matchMedia('(pointer:coarse)').matches; let touch = isTouch; if (touch) document.body.classList.add('touch');
 
 // ---------------------------------------------------------------- 말
@@ -30,7 +30,7 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, .12, 9
 if (Q.bloom) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.ms })); comp.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .3, .55, .92); comp.addPass(bloom); comp.addPass(new OutputPass());
   // 깨진 점(NaN) 하나가 빛 번짐으로 검은 사각형이 되지 않게 걸러 낸다
   const hp = bloom.materialHighPassFilter; hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if (any(isnan(texel)) || any(isinf(texel))) texel = vec4(0.,0.,0.,1.); texel = min(texel, vec4(200.));'); if (!hp.fragmentShader.includes('isnan')) console.warn('빛 번짐 거르기 실패'); }
-function size() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio, Q.px) * scale; ren.setPixelRatio(p); ren.setSize(w, h, false); comp?.setPixelRatio(p); comp?.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; cam.updateProjectionMatrix(); }
+function size() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio, Q.px) * scale; ren.setPixelRatio(p); ren.setSize(w, h, false); comp?.setPixelRatio(p); comp?.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; const up = !touch ? 0 : w < h ? .10 : h < 560 ? .12 : 0; if (up) cam.setViewOffset(w, h, 0, h * up, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); } // 손가락 조작에서는 자막 자리를 늘 비워 둔다. 자막이 뜨고 질 때 화면을 움직이지 않는다
 let resz = false; addEventListener('resize', () => { resz = true; }); size(); // 크기를 바꾸면 화면이 지워지므로 반드시 그리기 직전에만 바꾼다
 
 const world = new World(scene, Q, Math.min(8, ren.capabilities.getMaxAnisotropy())); let rider, tour, POI, snd, people, run = false, view = 'orbit', T = 0, flow = false;
@@ -44,7 +44,7 @@ const C = $('#c'); let pid = null, lx, ly, p2 = null, q2 = [0, 0], span = 0; C.a
 { const z = $('#zone'), s = $('#stick'), k = s.firstElementChild, R = 44; let id = null, ox = 0, oy = 0; const mv = e => { let x = (e.clientX - ox) / R, y = (e.clientY - oy) / R, l = Math.hypot(x, y); if (l > 1.35) { const q = (l - 1.35) * R; ox += x / l * q; oy += y / l * q; s.style.left = ox + 'px'; s.style.top = oy + 'px'; } const c = Math.max(1, l); st.x = x / c; st.y = y / c; k.style.transform = `translate(${st.x * 30}px,${st.y * 30}px)`; }; z.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; z.setPointerCapture(id); ox = Math.max(56, e.clientX); oy = Math.min(innerHeight - 56, e.clientY); s.style.left = ox + 'px'; s.style.top = oy + 'px'; s.classList.add('on'); panel(false); mv(e); }); z.addEventListener('pointermove', e => e.pointerId === id && mv(e)); const u = e => { if (e.pointerId !== id) return; id = null; st.x = st.y = 0; k.style.transform = s.style.left = s.style.top = ''; s.classList.remove('on'); }; z.addEventListener('pointerup', u); z.addEventListener('pointercancel', u); }
 const buzz = n => { if (touch) try { navigator.vibrate?.(n); } catch { } };
 for (const [b, f, h] of [['#pFast', v => pFast = v, 1], ['#pJump', v => v && jump()]]) { const B = $(b); B.addEventListener('pointerdown', e => { e.preventDefault(); if (h) B.setPointerCapture(e.pointerId); B.classList.add('on'); buzz(8); f(true); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) B.addEventListener(n, () => { B.classList.remove('on'); f(false); }); }
-function touchOn() { touch = true; document.body.classList.add('touch'); if (run) $('#zone').hidden = $('#stick').hidden = $('#pads').hidden = false; $('#bFull').hidden = !document.fullscreenEnabled; } addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touchOn(); texts(); } }, true);
+function touchOn() { touch = true; resz = true; document.body.classList.add('touch'); if (run) $('#zone').hidden = $('#stick').hidden = $('#pads').hidden = false; $('#bFull').hidden = !document.fullscreenEnabled; } addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touchOn(); texts(); } }, true);
 for (const n of ['gesturestart', 'contextmenu']) addEventListener(n, e => e.preventDefault()); addEventListener('touchmove', e => { if (!e.target.closest?.('#set,#map ol,#start')) e.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => { const h = document.hidden; K.clear(); if (snd?.c) h ? snd.c.suspend() : snd.c.resume(); tour?.sleep(h); });
 $('#c').addEventListener('webglcontextlost', e => { e.preventDefault(); if (!lower()) hint(L().lost, 60); });
@@ -96,10 +96,9 @@ function tick() {
   requestAnimationFrame(tick); const raw = clock.getDelta(), dt = Math.min(.05, raw); T += dt; U.uTime.value = T % 3600; frame++; if (tw) { tw.t += dt; const k = Math.min(1, tw.t / tw.n), e = k * k * (3 - 2 * k); world.setTime((tw.a + tw.d * e) % 24); $('#rTime').value = world.h; label(); if (k >= 1) tw = null; } else if (flow && run) { world.setTime((world.h + dt * .05) % 24); if (frame % 30 === 0) { $('#rTime').value = world.h; label(); } }
   if (resz) { resz = false; size(); } step(dt); draw(); if (run && document.visibilityState === 'visible') { ft += (raw * 1000 - ft) * .04; if (frame > 240 && frame % 90 === 0) { if (trial) { if (ft > trial.ft * .93) { scale = trial.s; lock = frame + 5400; resz = true; } trial = null; } else if (ft > 27 && scale > .56 && frame > lock) { trial = { ft, s: scale }; scale -= .15; resz = true; } } }
 }
-let up2 = 0; const lift = dt => { const w = innerWidth, h = innerHeight, on = !touch ? 0 : w < h ? (tour.cur ? .205 : .05) : h < 560 && tour.cur ? .19 : 0; if (!on && up2 < .001) { if (up2) { up2 = 0; cam.clearViewOffset(); } return; } up2 += (on - up2) * Math.min(1, dt * 3.5); cam.setViewOffset(w, h, 0, h * up2, w, h); }; // 세로 화면에서 자막이 자전거를 가리지 않게 화면을 올린다
 const fw = new THREE.Vector3(), evFar = () => { for (const id of evSeen) { const e = evL.find(q => q.id === id), g = people.where(e, rider.x, rider.y); if (Math.hypot(g.x - rider.x, g.y - rider.y) > e.r + 25) evSeen.delete(id); } };
 function step(dt) {
-  if (run) { readInput(); if (!$('#map').hidden) inp.go = inp.turn = 0; const hit = rider.update(dt, inp, T); if (hit) snd.thud(); rider.camera(cam, dt, inp, T); inp.dx = inp.dy = inp.wheel = 0; const p = tour.near(rider.x, rider.y); if (p) tour.play(p); else if (!tour.cur && opt.sub !== 'off' && frame % 15 === 0) { const e = people.event(rider.x, rider.y), id = e?.id; if (id && !evSeen.has(id)) { evSeen.add(id); tour.play(evL.find(q => q.id === id)); } if (!id) evFar(); } if (rider.landed > 2) { snd.land(rider.landed); buzz(14); } tour.update(dt); snd.update(rider, inp, world, !!tour.cur); lift(dt); if (frame % 3 === 0) { mini(); $('#speed b').textContent = Math.round(Math.abs(rider.v) * 3.6); } if (hintT > 0 && (hintT -= dt) <= 0) $('#hint').style.opacity = 0; }
+  if (run) { readInput(); if (!$('#map').hidden) inp.go = inp.turn = 0; const hit = rider.update(dt, inp, T); if (hit) snd.thud(); rider.camera(cam, dt, inp, T); inp.dx = inp.dy = inp.wheel = 0; const p = tour.near(rider.x, rider.y); if (p) tour.play(p); else if (!tour.cur && opt.sub !== 'off' && frame % 15 === 0) { const e = people.event(rider.x, rider.y), id = e?.id; if (id && !evSeen.has(id)) { evSeen.add(id); tour.play(evL.find(q => q.id === id)); } if (!id) evFar(); } if (rider.landed > 2) { snd.land(rider.landed); buzz(14); } tour.update(dt); snd.update(rider, inp, world, !!tour.cur); if (frame % 3 === 0) { mini(); $('#speed b').textContent = Math.round(Math.abs(rider.v) * 3.6); } if (hintT > 0 && (hintT -= dt) <= 0) $('#hint').style.opacity = 0; }
   else { const a = T * .035 + .5; const c = V3(-1, -30, 7), r = 62; orb.set(c.x + Math.sin(a * .35 - .45) * r, 19 + Math.sin(a * .7) * 3, c.z + Math.cos(a * .35 - .45) * r); cam.position.copy(orb); cam.lookAt(c.x - 9, 8, c.z - 18); rider?.pose(T); }
   world.updateCars(dt); if (people) { cam.getWorldDirection(fw); people.update(dt, run ? rider : null, { x: cam.position.x, y: -cam.position.z, dx: fw.x, dy: -fw.z }); }
 }
