@@ -1,6 +1,6 @@
 // 자전거와 탄 사람: 모델, 물리, 조작, 카메라
 import * as THREE from 'three';
-import { V3 } from './world.js?v=a52d2845';
+import { V3 } from './world.js?v=e5332e93';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = .34, WB = 1.06;
 const M = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, side: THREE.DoubleSide });
 function tube(a, b, r0, mat, r1 = r0, n = 10) { const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r0, d.length(), n), m = new THREE.Mesh(g, mat); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); m.castShadow = true; return m; }
